@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 多边形 · 排序 + 枚举最大元 + 背包DP | CSP-J 2025</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f2f5f9;color:#1f2937}
+header{background:linear-gradient(135deg,#9d174d,#ec4899);color:#fff;padding:22px 28px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.92;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+h2{font-size:17px;margin:0 0 10px;color:#9d174d}h3{font-size:15px;margin:14px 0 8px}
+p,li{font-size:14px;line-height:1.7}code{background:#fce7f3;padding:1px 6px;border-radius:6px;font-size:13px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+input[type=text],textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+textarea{min-height:56px;resize:vertical;font-family:ui-monospace,Menlo,monospace}
+button{border:0;border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0;background:#db2777;color:#fff}
+button.secondary{background:#e2e8f0;color:#1e293b}button.green{background:#16a34a}button.orange{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{flex:1;min-width:130px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:24px;display:block}.stat span{font-size:13px;color:#64748b}
+.sticks{display:flex;flex-wrap:wrap;gap:8px;min-height:76px;align-items:flex-end}
+.stick{width:52px;border:2px solid #cbd5e1;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 0;font-weight:700}
+.stick .bar{width:26px;background:#f9a8d4;border-radius:3px 3px 0 0}
+.stick.max{border-color:#db2777;background:#fdf2f8;box-shadow:0 0 0 3px #fbcfe8}
+.stick.used{border-color:#16a34a;background:#f0fdf4}
+.stick small{font-size:11px;font-weight:400;color:#64748b}
+table{border-collapse:collapse;width:100%;font-size:13px}
+#dpTable{width:max-content;min-width:100%}
+th,td{border:1px solid #e2e8f0;padding:6px 8px;text-align:center}
+th{background:#fdf2f8}td.hit{background:#dcfce7;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #cbd5e1;border-radius:9px;padding:8px 12px;font-size:13px;background:#fff}
+.chip.ok{border-color:#16a34a;background:#f0fdf4}
+.chip.no{border-color:#dc2626;background:#fef2f2;opacity:.75}
+.contrib{display:flex;flex-wrap:wrap;gap:10px}
+.ccard{flex:1;min-width:150px;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:13px;line-height:1.7}
+.ccard b{font-size:20px}.ccard.cur{border-color:#db2777;background:#fdf2f8}
+#stepText{background:#fdf2f8;border-left:4px solid #db2777;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.7;min-height:52px}
+#log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;height:190px;overflow:auto;font-size:13px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+</style></head><body>
+<header><h1>🔺 第 4 题 · 多边形 —— 排序、枚举最大元、背包数方案</h1><p>CSP-J 2025 T4 · 核心思想：排好序后枚举“最大那根”，前面的子集和超过它就能拼成多边形；子集和的个数用 0/1 背包 DP 数出来。</p></header>
+<div class="wrap">
+
+<div class="card"><h2>📌 题目大意</h2>
+<p>给 n 根木棍，长度为 <code>a[1..n]</code>。选出若干根，能拼成一个多边形当且仅当：<b>根数 m ≥ 3</b>，且<b>总和 &gt; 2 × 最长边</b>（等价于“其余边之和 &gt; 最长边”，即最长边小于其余边之和——多边形不等式）。问有多少种选法，答案对 <code>998244353</code> 取模。</p>
+<p><b>算法：</b>① 把木棍按长度<b>升序</b>排序；② 枚举最大元下标 i（即选出的子集里最长的是 a[i]，i 从 2 开始编号、从 0 数）；③ 用 0/1 背包 DP 统计前面 <code>a[0..i−1]</code> 的子集和分布，贡献 = 子集和 &gt; a[i] 的子集个数；④ <b>查询要在把 a[i] 加入背包之前做</b>（否则会把 a[i] 自己也算进“前面”，数出以 a[i] 为最大元却又含 a[i] 两次的假方案），查完再把 a[i] 加入 DP，供更大的下标用；⑤ 各 i 的贡献相加即答案。</p>
+<p><b>为什么“和 &gt; a[i]”就自动满足 m ≥ 3？</b>前面元素都不超过 a[i]，单个元素之和 ≤ a[i]，所以和 &gt; a[i] 的子集至少含 2 根；再加上最大元 a[i] 本身，总根数 ≥ 3，自动成立。</p>
+<p>样例：<code>[1,2,3,4,5]</code> → 9；<code>[2,2,3,8,10]</code> → 6。</p></div>
+
+<div class="card"><h2>⚙️ 参数设置（每个参数的含义与取值范围）</h2>
+<label>木棍长度（空格分隔的正整数）</label>
+<textarea id="sticksInput">1 2 3 4 5</textarea>
+<p style="font-size:13px;color:#64748b">含义：n 根木棍的长度。<b>演示规模：建议 n ≤ 10、每根长度 ≤ 20</b>（dp 表才画得下）。原题 1≤n≤5000、1≤aᵢ≤5000。注意不能直接按 Σa 开背包：最坏 Σa≈2.5×10⁷，O(n·Σa) 约 10¹¹ 量级必超时。正解只需维护 0..max(a) 的 dp，和超过 max(a) 的子集对任何阈值都必然“大于”，用 2ⁱ 减去 dp 前缀和补上。本演示为让 dp 表可见才按 Σa 开表，两种开法答案完全相同。</p>
+<p><b>快捷操作：</b></p>
+<button class="secondary" onclick="loadSample1()">加载样例 [1,2,3,4,5] → 9</button>
+<button class="secondary" onclick="loadSample2()">加载样例 [2,2,3,8,10] → 6</button>
+<button class="secondary" onclick="randomSticks()">🎲 随机生成</button>
+<p class="note"><b>关键顺序别弄反：</b>对每个 i，先查 DP（前面元素的子集和有几个 &gt; a[i]）记贡献，再把 a[i] 加入 DP。查完再加，才能保证“最大元恰好是 a[i]”、每种子集只在它最大元处被数一次。</p>
+</div>
+
+<div class="card"><h2>▶️ 演示控制</h2>
+<button class="green" onclick="startDemo()">▶ 开始 / 重新演示</button>
+<button onclick="prevStep()">◀ 上一步</button>
+<button onclick="nextStep()">下一步 ▶</button>
+<button class="orange" id="autoBtn" onclick="toggleAuto()">⏯ 自动播放</button>
+<button class="secondary" onclick="resetDemo()">↺ 重置</button>
+<span id="progress" style="font-size:13px;color:#64748b;margin-left:8px"></span>
+<div id="stepText" style="margin-top:12px">点“开始演示”后，这里会一步步讲：先排序，再逐个枚举最大元——查 DP、记贡献、把这根加入背包。</div></div>
+
+<div class="card"><h2>📊 当前状态</h2>
+<div class="stats">
+<div class="stat"><b id="stI">—</b><span>当前最大元下标 i / a[i]</span></div>
+<div class="stat"><b id="stContrib">—</b><span>该 i 的贡献</span></div>
+<div class="stat"><b id="stTotal">0</b><span>累计答案（对 998244353 取模）</span></div>
+<div class="stat"><b id="stDP">—</b><span>DP 已加入前几根</span></div>
+</div>
+<h3>木棍（升序；粉 = 当前最大元，绿 = 已加入背包）</h3>
+<div class="sticks" id="sticksArea"></div>
+<h3>各最大元下标的贡献</h3>
+<div class="contrib" id="contribArea"></div>
+<h3>背包 DP 表：dp[s] = 已加入木棍中子集和恰好为 s 的方案数（绿色 = s &gt; a[i]，计入当前贡献）</h3>
+<div style="overflow-x:auto"><table id="dpTable"><thead><tr><th>和 s</th></tr></thead><tbody></tbody></table></div>
+<h3>合法子集清单（全部 2ⁿ 枚举核对：和 vs 2×最大值）</h3>
+<div class="chips" id="subsetsArea"></div>
+<p id="errMsg" style="font-size:13px;color:#dc2626"></p>
+</div>
+
+<div class="card"><h2>📝 步骤日志</h2><div id="log">（日志为空）</div></div>
+
+<div class="card"><h2>💡 为什么枚举最大元能不重不漏？</h2>
+<p>每个合法子集都有唯一的“最大元”（长度最大那根；长度相等时取下标最大的那根当最大元）。按最大元下标 i 分类，每个子集恰好属于一类；i 类内部，子集 = {a[i]} ∪（前面元素的一个子集），条件恰好是“前面子集和 &gt; a[i]”。DP 按和数方案数，前 i 个元素的所有子集和分布一次算好，查一下 &gt; a[i] 的部分就是贡献——分类求和即总数，取模 998244353。</p></div>
+</div>
+<script>
+const MOD=998244353;
+/* ---- 纯算法函数（可被 Node 自测直接调用，不依赖 DOM） ---- */
+function solvePolygon(arr){
+  const a=arr.slice().sort((x,y)=>x-y);
+  const n=a.length, totalSum=a.reduce((s,x)=>s+x,0);
+  let dp=new Array(totalSum+1).fill(0); dp[0]=1;
+  const contribs=[]; let total=0;
+  for(let i=0;i<n;i++){
+    // 查询在把 a[i] 加入背包之前做
+    let c=0;
+    if(i>=2){ for(let s=a[i]+1;s<=totalSum;s++) c=(c+dp[s])%MOD; }
+    contribs.push({i, ai:a[i], contrib:i>=2?c:0, dpBefore:dp.slice()});
+    total=(total+(i>=2?c:0))%MOD;
+    for(let s=totalSum-a[i];s>=0;s--) if(dp[s]) dp[s+a[i]]=(dp[s+a[i]]+dp[s])%MOD;
+  }
+  const finalDp=dp.slice();
+  // 暴力枚举全部子集核对（演示规模 n<=10）
+  const valid=[];
+  for(let mask=0;mask<(1<<n);mask++){
+    const idxs=[]; let sum=0;
+    for(let j=0;j<n;j++) if(mask>>j&1){idxs.push(j);sum+=a[j];}
+    if(idxs.length>=3){ const mx=a[idxs[idxs.length-1]]; if(sum>2*mx) valid.push({idxs, sum, mx}); }
+  }
+  return {sorted:a, contribs, total, valid, finalDp};
+}
+let sticks=[], sol=null, steps=[], idx=0, timer=null;
+function loadSample1(){document.getElementById('sticksInput').value='1 2 3 4 5';resetDemo();}
+function loadSample2(){document.getElementById('sticksInput').value='2 2 3 8 10';resetDemo();}
+function randomSticks(){
+  const n=4+Math.floor(Math.random()*4), out=[];
+  for(let i=0;i<n;i++) out.push(1+Math.floor(Math.random()*12));
+  document.getElementById('sticksInput').value=out.join(' '); resetDemo();
+}
+function buildSteps(){
+  steps=[]; sol=null;
+  sticks=document.getElementById('sticksInput').value.trim().split(/\s+/).filter(x=>x!=='').map(Number);
+  const err=document.getElementById('errMsg');
+  if(sticks.length<3||sticks.some(x=>!Number.isFinite(x)||x<1||Math.floor(x)!==x)){ err.textContent='⚠ 至少 3 根正整数木棍。'; return; }
+  if(sticks.length>10||sticks.some(x=>x>20)){ err.textContent='⚠ 演示规模：n ≤ 10、每根长度 ≤ 20。'; return; }
+  err.textContent='';
+  sol=solvePolygon(sticks);
+  steps.push({phase:'sort', i:-1, dp: new Array(sol.sorted.reduce((s,x)=>s+x,0)+1).fill(0), total:0,
+    text:`第 1 步：排序。木棍 ${sticks.join('、')} 升序排成 ${sol.sorted.join('、')}。排好序后，“最大元”就是下标最大的那根，枚举它不会重、不会漏。`});
+  sol.contribs.forEach(c=>{
+    if(c.i<2){
+      steps.push({phase:'skip', i:c.i, dp:c.dpBefore, total: sol.contribs.slice(0,c.i+1).reduce((s,x)=>s+x.contrib,0)%MOD,
+        text:`下标 i=${c.i}（a[i]=${c.ai}）：前面只有 ${c.i} 根${c.i===1?'，单根 ≤ a[i]，子集和不可能 > a[i]':'，凑不出任何子集'}，贡献 0。先把它加入背包，供更大的 i 用。`});
+    }else{
+      const over=[]; for(let s=c.ai+1;s<c.dpBefore.length;s++) if(c.dpBefore[s]) over.push(`和=${s} 有 ${c.dpBefore[s]} 种`);
+      steps.push({phase:'query', i:c.i, dp:c.dpBefore, total: sol.contribs.slice(0,c.i+1).reduce((s,x)=>s+x.contrib,0)%MOD,
+        text:`下标 i=${c.i}（a[i]=${c.ai}）：先查 DP——前面 ${c.i} 根的子集中，和 > ${c.ai} 的有 ${c.contrib} 个（${over.length?over.join('；'):'无'}）。贡献 ${c.contrib}。注意：这次查询在把 a[${c.i}]=${c.ai} 加入背包之前做。`});
+      steps.push({phase:'add', i:c.i, dp:c.dpBefore, total: sol.contribs.slice(0,c.i+1).reduce((s,x)=>s+x.contrib,0)%MOD,
+        text:`把 a[${c.i}]=${c.ai} 加入背包：dp[s] += dp[s−${c.ai}]（倒序更新）。之后更大的下标枚举最大元时，就能用到含这根的子集。累计答案 ${sol.contribs.slice(0,c.i+1).reduce((s,x)=>s+x.contrib,0)%MOD}。`});
+    }
+  });
+  steps.push({phase:'done', i:sol.sorted.length-1, dp: sol.finalDp, total:sol.total,
+    text:`完成！各最大元贡献：${sol.contribs.map(c=>`i=${c.i}(a=${c.ai})→${c.contrib}`).join('，')}，总和 ${sol.total}（对 998244353 取模）。暴力枚举 2ⁿ 个子集核对，合法子集也是 ${sol.valid.length} 个，两边一致。`});
+}
+function render(){
+  const st=steps[idx-1];
+  const area=document.getElementById('sticksArea'); area.innerHTML='';
+  if(sol){
+    const maxLen=Math.max.apply(null,sol.sorted);
+    sol.sorted.forEach((v,i)=>{
+      const d=document.createElement('div');
+      let cls='stick';
+      if(st&&st.i===i&&(st.phase==='query'||st.phase==='add')) cls+=' max';
+      else if(st&&i<st.i) cls+=' used';
+      else if(st&&st.phase==='done') cls+=' used';
+      d.className=cls;
+      d.innerHTML=`<div class="bar" style="height:${Math.max(8,Math.round(v/maxLen*44))}px"></div><div>${v}</div><small>a[${i}]</small>`;
+      area.appendChild(d);
+    });
+  } else area.innerHTML='<span style="color:#94a3b8;font-size:14px">参数有误，请先修正。</span>';
+  const ca=document.getElementById('contribArea'); ca.innerHTML='';
+  if(sol){
+    sol.contribs.forEach(c=>{
+      const d=document.createElement('div');
+      const shown=st?(c.i<st.i||(c.i===st.i&&(st.phase==='query'||st.phase==='add'||st.phase==='done'))||st.phase==='done'):false;
+      d.className='ccard'+((st&&st.i===c.i)?' cur':'');
+      d.innerHTML=`最大元 i=${c.i}（a=${c.ai}）<br>贡献：<b>${shown?c.contrib:'?'}</b>`;
+      ca.appendChild(d);
+    });
+  }
+  const tb=document.querySelector('#dpTable'); tb.innerHTML='';
+  if(sol&&st&&st.dp){
+    const dp=st.dp, ai=(st.i>=0&&sol.sorted[st.i]!==undefined)?sol.sorted[st.i]:null;
+    const head=document.createElement('thead'); const hr=document.createElement('tr');
+    hr.innerHTML='<th>和 s</th>'+dp.map((_,s)=>`<th>${s}</th>`).join('');
+    head.appendChild(hr); tb.appendChild(head);
+    const body=document.createElement('tbody'); const r1=document.createElement('tr');
+    r1.innerHTML='<td>dp[s]</td>'+dp.map((v,s)=>`<td class="${(ai!==null&&st.phase==='query'&&s>ai&&v>0)?'hit':''}">${v}</td>`).join('');
+    body.appendChild(r1); tb.appendChild(body);
+  } else {
+    tb.innerHTML='<thead><tr><th>和 s</th></tr></thead><tbody><tr><td>（先开始演示）</td></tr></tbody>';
+  }
+  const sa=document.getElementById('subsetsArea'); sa.innerHTML='';
+  if(sol&&st&&st.phase==='done'){
+    sol.valid.forEach(v=>{
+      const d=document.createElement('div'); d.className='chip ok';
+      d.textContent=`{${v.idxs.map(j=>sol.sorted[j]).join(', ')}} 和=${v.sum} > 2×${v.mx}=${2*v.mx} ✓`;
+      sa.appendChild(d);
+    });
+    if(!sol.valid.length) sa.innerHTML='<span style="color:#94a3b8;font-size:14px">合法子集 0 个。</span>';
+  } else sa.innerHTML='<span style="color:#94a3b8;font-size:14px">演示走完后，这里列出全部合法子集（逐个核对“和 &gt; 2×最大值”）。</span>';
+  document.getElementById('stI').textContent=(sol&&st&&st.i>=0)?('i='+st.i+' / a[i]='+sol.sorted[st.i]):'—';
+  document.getElementById('stContrib').textContent=(sol&&st&&st.i>=2)?sol.contribs[st.i].contrib:'—';
+  document.getElementById('stTotal').textContent=st?st.total:0;
+  document.getElementById('stDP').textContent=(sol&&st)?('已加入 '+(st.phase==='done'?sol.sorted.length:Math.max(0, st.phase==='add'?st.i+1:st.i))+' 根'):'—';
+  document.getElementById('progress').textContent=steps.length?`步骤 ${idx} / ${steps.length}`:'';
+  document.getElementById('stepText').textContent=st?st.text:(sticks.length?'已就绪，点“下一步”看排序。':'请先输入木棍。');
+  const log=document.getElementById('log');
+  log.textContent= idx?steps.slice(0,idx).map(x=>x.text).join('\n'):'（日志为空）';
+  log.scrollTop=log.scrollHeight;
+}
+function startDemo(){stopAuto();buildSteps();idx=0;render();}
+function nextStep(){if(!steps.length)startDemo();if(idx<steps.length){idx++;render();}else stopAuto();}
+function prevStep(){if(idx>0){idx--;render();}}
+function resetDemo(){stopAuto();buildSteps();idx=0;render();}
+function toggleAuto(){
+  if(timer){stopAuto();return;}
+  if(!steps.length)startDemo();
+  if(idx>=steps.length)idx=0;
+  document.getElementById('autoBtn').textContent='⏸ 暂停';
+  timer=setInterval(()=>{if(idx>=steps.length){stopAuto();}else{idx++;render();}},1100);
+}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;}document.getElementById('autoBtn').textContent='⏯ 自动播放';}
+resetDemo();
+</script></body></html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 座位 · 蛇形排座找小R | CSP-J 2025</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f2f5f9;color:#1f2937}
+header{background:linear-gradient(135deg,#065f46,#10b981);color:#fff;padding:22px 28px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.92;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+h2{font-size:17px;margin:0 0 10px;color:#065f46}h3{font-size:15px;margin:14px 0 8px}
+p,li{font-size:14px;line-height:1.7}code{background:#ecfdf5;padding:1px 6px;border-radius:6px;font-size:13px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+input[type=text],input[type=number],textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+textarea{min-height:56px;resize:vertical;font-family:ui-monospace,Menlo,monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+button{border:0;border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0;background:#059669;color:#fff}
+button.secondary{background:#e2e8f0;color:#1e293b}button.green{background:#16a34a}button.orange{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{flex:1;min-width:130px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:24px;display:block}.stat span{font-size:13px;color:#64748b}
+#grid{display:inline-grid;gap:4px;background:#e2e8f0;padding:6px;border-radius:10px}
+.cell{width:64px;min-height:56px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
+.cell b{font-size:16px}.cell small{color:#64748b;font-size:11px}
+.cell.filled{background:#d1fae5}.cell.me{background:#f59e0b;color:#fff;border-color:#b45309;box-shadow:0 0 0 3px #fde68a}.cell.me small{color:#fff}
+.cell.pending{opacity:.4;border-style:dashed}
+.ranklist{display:flex;flex-wrap:wrap;gap:8px}
+.rankchip{border:1px solid #cbd5e1;border-radius:9px;padding:8px 12px;font-size:13px;background:#f8fafc}
+.rankchip.me{border-color:#f59e0b;background:#fffbeb;font-weight:700}
+#stepText{background:#ecfdf5;border-left:4px solid #059669;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.7;min-height:52px}
+#log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;height:190px;overflow:auto;font-size:13px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+</style></head><body>
+<header><h1>🪑 第 2 题 · 座位 —— 蛇形排座，找小 R</h1><p>CSP-J 2025 T2 · 核心思想：成绩降序定排名，排名定列号，列的奇偶定行号——奇数列从上到下，偶数列从下到上。</p></header>
+<div class="wrap">
+
+<div class="card"><h2>📌 题目大意</h2>
+<p><b>n 行 m 列</b>的座位，共 n×m 人，成绩互不相同。<code>a1</code> 是小 R 的成绩。按成绩<b>从高到低</b>蛇形排座：第 1 列从上到下排满，再第 2 列从下到上，依此类推（像蛇一样来回走）。输出小 R 的座位，先说<b>列</b>再说<b>行</b>，即“列 行”。</p>
+<p><b>算法：</b>小 R 的成绩 <code>a1</code> 在全体成绩中的降序排名记为 <code>rank</code>（第 1 名成绩最高）。列号 <code>c = (rank−1) / n + 1</code>（整除），列内序号 <code>q = (rank−1) % n + 1</code>；<b>奇数列</b>行号 <code>r = q</code>（从上到下），<b>偶数列</b>行号 <code>r = n − q + 1</code>（从下到上）。</p>
+<p>样例：n=2, m=2，成绩 99 100 97 98（a1=99）→ 99 排第 2 名 → c=(2−1)/2+1=1，q=2，奇数列 r=2 → <code>1 2</code>。若 a1=98（成绩 98 99 100 97）→ 98 排第 3 名 → c=(3−1)/2+1=2，q=1，偶数列 r=2−1+1=2 → <code>2 2</code>。样例 3：n=3, m=3，成绩 94 95 96 97 98 99 100 93 92（a1=94）→ 94 排第 7 名 → c=(7−1)/3+1=3，q=1，奇数列 r=1 → <code>3 1</code>。</p></div>
+
+<div class="card"><h2>⚙️ 参数设置（每个参数的含义与取值范围）</h2>
+<div class="grid3">
+<div><label>行数 n</label><input type="number" id="inN" value="2" min="1" max="10"><p style="font-size:12px;color:#64748b">座位行数，1–10（演示取小值）。</p></div>
+<div><label>列数 m</label><input type="number" id="inM" value="2" min="1" max="10"><p style="font-size:12px;color:#64748b">座位列数，1–10。</p></div>
+<div><label>成绩个数 = n×m</label><input type="text" id="inCnt" value="4" disabled><p style="font-size:12px;color:#64748b">成绩个数必须恰好等于 n×m，否则演示会提示。</p></div>
+</div>
+<label>成绩表（第 1 个就是小 R 的成绩 a1，用空格分隔，互不相同）</label>
+<textarea id="scoresInput">99 100 97 98</textarea>
+<p style="font-size:13px;color:#64748b">含义：n×m 个人的成绩，顺序任意；第 1 个数是小 R 的成绩。成绩互不相同（题面保证），演示会检查重复。</p>
+<p><b>快捷操作：</b></p>
+<button class="secondary" onclick="loadSample1()">加载样例：a1=99 → 1 2</button>
+<button class="secondary" onclick="loadSample2()">加载样例：a1=98 → 2 2</button>
+<button class="secondary" onclick="loadSample3()">加载样例：n=3, m=3 → 3 1</button>
+<button class="secondary" onclick="randomScores()">🎲 随机生成成绩</button>
+<p class="note"><b>蛇形方向别弄反：</b>第 1、3、5……列（奇数列）从<b>上</b>往<b>下</b>排；第 2、4、6……列（偶数列）从<b>下</b>往<b>上</b>排。列号从左往右数，行号从上往下数，都是从 1 开始。</p>
+</div>
+
+<div class="card"><h2>▶️ 演示控制</h2>
+<button class="green" onclick="startDemo()">▶ 开始 / 重新演示</button>
+<button onclick="prevStep()">◀ 上一步</button>
+<button onclick="nextStep()">下一步 ▶</button>
+<button class="orange" id="autoBtn" onclick="toggleAuto()">⏯ 自动播放</button>
+<button class="secondary" onclick="resetDemo()">↺ 重置</button>
+<span id="progress" style="font-size:13px;color:#64748b;margin-left:8px"></span>
+<div id="stepText" style="margin-top:12px">点“开始演示”后，这里会一步步算：小 R 排第几名？在哪一列？列内第几个？行号怎么折回来？</div></div>
+
+<div class="card"><h2>📊 当前状态</h2>
+<div class="stats">
+<div class="stat"><b id="stRank">—</b><span>小 R 的排名 rank</span></div>
+<div class="stat"><b id="stCol">—</b><span>列号 c（先输出）</span></div>
+<div class="stat"><b id="stRow">—</b><span>行号 r（后输出）</span></div>
+<div class="stat"><b id="stAns" style="color:#059669">—</b><span>答案：列 行</span></div>
+</div>
+<h3>成绩降序排名（★ = 小 R）</h3>
+<div class="ranklist" id="rankArea"></div>
+<h3>蛇形座位图（格子里：名次 / 成绩；🟧 = 小 R；奇数列 ↓，偶数列 ↑）</h3>
+<div id="grid"></div>
+<p style="font-size:13px;color:#64748b">行从上往下数，列从左往右数，均从 1 开始。</p>
+<p id="errMsg" style="font-size:13px;color:#dc2626"></p>
+</div>
+
+<div class="card"><h2>📝 步骤日志</h2><div id="log">（日志为空）</div></div>
+
+<div class="card"><h2>💡 为什么列内行号要“折回来”？</h2>
+<p>蛇形排座走的是“一列排满再换下一列、方向交替”的路线：奇数列走到列底（第 n 行），下一列必须从列底开始往上走，否则就要“跳”回列顶。公式上就是：列内序号 q 从 1 数到 n，奇数列行号 r=q（直走），偶数列行号 r=n−q+1（翻转）。rank→(c,q) 用的是“每列 n 人”的整除与取余，和座位表一一对应。</p></div>
+</div>
+<script>
+/* ---- 纯算法函数（可被 Node 自测直接调用，不依赖 DOM） ---- */
+function solveSeat(n, m, scores){
+  const a1=scores[0];
+  const sorted=scores.slice().sort((a,b)=>b-a);
+  const rank=sorted.indexOf(a1)+1;
+  const c=Math.floor((rank-1)/n)+1, q=(rank-1)%n+1;
+  const r=(c%2===1)?q:n-q+1;
+  // 每个名次对应的座位：名次 k -> 列、行
+  const seatOfRank=[];
+  for(let k=1;k<=n*m;k++){
+    const cc=Math.floor((k-1)/n)+1, qq=(k-1)%n+1;
+    seatOfRank.push({rank:k, score:sorted[k-1], c:cc, r:(cc%2===1)?qq:n-qq+1});
+  }
+  return {a1, sorted, rank, c, q, r, ans:c+' '+r, seatOfRank};
+}
+let n=2,m=2,scores=[],sol=null,steps=[],idx=0,timer=null;
+function readParams(){
+  n=Math.max(1,Math.min(10,parseInt(document.getElementById('inN').value)||2));
+  m=Math.max(1,Math.min(10,parseInt(document.getElementById('inM').value)||2));
+  document.getElementById('inN').value=n; document.getElementById('inM').value=m;
+  document.getElementById('inCnt').value=n*m;
+  scores=document.getElementById('scoresInput').value.trim().split(/\s+/).filter(x=>x!=='').map(Number);
+  return scores.length===n*m && scores.every(x=>Number.isFinite(x)) && new Set(scores).size===scores.length;
+}
+function loadSample1(){document.getElementById('inN').value=2;document.getElementById('inM').value=2;document.getElementById('scoresInput').value='99 100 97 98';resetDemo();}
+function loadSample2(){document.getElementById('inN').value=2;document.getElementById('inM').value=2;document.getElementById('scoresInput').value='98 99 100 97';resetDemo();}
+function loadSample3(){document.getElementById('inN').value=3;document.getElementById('inM').value=3;document.getElementById('scoresInput').value='94 95 96 97 98 99 100 93 92';resetDemo();}
+function randomScores(){
+  readParams();
+  const set=new Set(); while(set.size<n*m) set.add(60+Math.floor(Math.random()*41));
+  document.getElementById('scoresInput').value=Array.from(set).join(' '); resetDemo();
+}
+function buildSteps(){
+  steps=[]; sol=null;
+  const ok=readParams();
+  const err=document.getElementById('errMsg');
+  if(!ok){
+    err.textContent = scores.length!==n*m ? `⚠ 成绩个数应为 n×m=${n*m} 个，实际 ${scores.length} 个。` : '⚠ 成绩中有重复或非数字（题面保证成绩互不相同）。';
+    return;
+  }
+  err.textContent='';
+  sol=solveSeat(n,m,scores);
+  steps.push({phase:'sort', placed:0,
+    text:`第 1 步：把 ${scores.length} 个成绩降序排列：${sol.sorted.join(' > ')}。小 R 的成绩 a1=${sol.a1}，排第 ${sol.rank} 名（rank=${sol.rank}）。`});
+  steps.push({phase:'col', placed:0,
+    text:`第 2 步：算列号。每列 ${n} 人，rank=${sol.rank} → c = (${sol.rank}−1) / ${n} + 1 = ${sol.c}，列内序号 q = (${sol.rank}−1) % ${n} + 1 = ${sol.q}。小 R 在第 ${sol.c} 列、该列第 ${sol.q} 个位置。`});
+  steps.push({phase:'row', placed:0,
+    text:`第 3 步：算行号。第 ${sol.c} 列是${sol.c%2===1?'奇数列，从上到下排，行号 r = q = '+sol.q+'。':'偶数列，从下到上排，行号要折回来，r = n − q + 1 = '+n+' − '+sol.q+' + 1 = '+sol.r+'。'} 所以小 R 的座位是第 ${sol.c} 列第 ${sol.r} 行，答案 ${sol.ans}。`});
+  for(let k=1;k<=n*m;k++){
+    const s=sol.seatOfRank[k-1];
+    steps.push({phase:'place', placed:k,
+      text:`排座第 ${k} 名：成绩 ${s.score}（${s.score===sol.a1?'★ 小 R':'第 '+k+' 名'}）坐第 ${s.c} 列第 ${s.r} 行${s.c%2===1?'（奇数列从上到下，第 '+((k-1)%n+1)+' 个）':'（偶数列从下到上，第 '+((k-1)%n+1)+' 个，行号已折回）'}。`});
+  }
+  steps.push({phase:'done', placed:n*m,
+    text:`完成！蛇形座位排满，小 R（成绩 ${sol.a1}，第 ${sol.rank} 名）的座位是第 ${sol.c} 列第 ${sol.r} 行，输出「${sol.ans}」（先列后行）。`});
+}
+function render(){
+  const st=steps[idx-1];
+  const rankArea=document.getElementById('rankArea'); rankArea.innerHTML='';
+  if(sol){
+    sol.sorted.forEach((sc,i)=>{
+      const d=document.createElement('div');
+      d.className='rankchip'+(sc===sol.a1?' me':'');
+      d.textContent=`第 ${i+1} 名：${sc}`+(sc===sol.a1?' ★小R':'');
+      rankArea.appendChild(d);
+    });
+  } else rankArea.innerHTML='<span style="color:#94a3b8;font-size:14px">参数有误，请先修正。</span>';
+  const g=document.getElementById('grid');
+  g.style.gridTemplateColumns=`repeat(${m},64px)`; g.innerHTML='';
+  if(sol){
+    const placed=st?st.placed:0;
+    for(let r=1;r<=n;r++)for(let c=1;c<=m;c++){
+      const seat=sol.seatOfRank.find(x=>x.c===c&&x.r===r);
+      const d=document.createElement('div');
+      const done=seat&&seat.rank<=placed;
+      d.className='cell'+(done?' filled':' pending')+(done&&seat.score===sol.a1?' me':'');
+      d.innerHTML=done?`<b>${seat.rank}</b><small>${seat.score}${seat.score===sol.a1?' ★':''}</small>`:`<small>(${r},${c})</small>`;
+      g.appendChild(d);
+    }
+  }
+  document.getElementById('stRank').textContent=sol?sol.rank:'—';
+  document.getElementById('stCol').textContent=sol?sol.c:'—';
+  document.getElementById('stRow').textContent=sol?sol.r:'—';
+  document.getElementById('stAns').textContent=sol?sol.ans:'—';
+  document.getElementById('progress').textContent=steps.length?`步骤 ${idx} / ${steps.length}`:'';
+  document.getElementById('stepText').textContent=st?st.text:(sol?'已就绪，点“下一步”看排名。':'请先修正参数。');
+  const log=document.getElementById('log');
+  log.textContent= idx?steps.slice(0,idx).map(x=>x.text).join('\n'):'（日志为空）';
+  log.scrollTop=log.scrollHeight;
+}
+function startDemo(){stopAuto();buildSteps();idx=0;render();}
+function nextStep(){if(!steps.length)startDemo();if(idx<steps.length){idx++;render();}else stopAuto();}
+function prevStep(){if(idx>0){idx--;render();}}
+function resetDemo(){stopAuto();buildSteps();idx=0;render();}
+function toggleAuto(){
+  if(timer){stopAuto();return;}
+  if(!steps.length)startDemo();
+  if(idx>=steps.length)idx=0;
+  document.getElementById('autoBtn').textContent='⏸ 暂停';
+  timer=setInterval(()=>{if(idx>=steps.length){stopAuto();}else{idx++;render();}},900);
+}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;}document.getElementById('autoBtn').textContent='⏯ 自动播放';}
+resetDemo();
+</script></body></html>

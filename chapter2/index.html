@@ -51,6 +51,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -542,7 +544,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        代码实现
+        动画演示
       
     </span>
   </a>
@@ -553,7 +555,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        复杂度分析
+        代码实现
       
     </span>
   </a>
@@ -562,6 +564,17 @@
         
           <li class="md-nav__item">
   <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        复杂度分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         课后练习
@@ -573,6 +586,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        随堂自测
+      
+    </span>
+  </a>
   
 </li>
       
@@ -767,7 +791,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        代码实现
+        动画演示
       
     </span>
   </a>
@@ -778,7 +802,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        复杂度分析
+        代码实现
       
     </span>
   </a>
@@ -787,6 +811,17 @@
         
           <li class="md-nav__item">
   <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        复杂度分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         课后练习
@@ -798,6 +833,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        随堂自测
+      
+    </span>
+  </a>
   
 </li>
       
@@ -860,7 +906,11 @@
 </tr>
 </tbody>
 </table>
-<h3 id="_4">代码实现</h3>
+<h3 id="_4">动画演示</h3>
+<p>点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。</p>
+<div class="anim-slot"><iframe src="../animations/number.html" class="anim-frame" style="height:2050px" loading="lazy"></iframe></div>
+
+<h3 id="_5">代码实现</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// P14357 [CSP-J 2025] 拼数</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">// 任务：从字符串 s 中取出全部数字，任意排列，拼成最大的正整数。</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">//</span>
@@ -903,17 +953,36 @@
 <a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="p">}</span>
 </code></pre></div>
-<h3 id="_5">复杂度分析</h3>
+<h3 id="_6">复杂度分析</h3>
 <ul>
 <li>时间复杂度 O(|s|)：只需遍历字符串一遍统计次数，再按计数输出；</li>
 <li>空间复杂度 O(1) 额外空间（计数数组只有 10 个元素；输出本身占 O(|s|)）。</li>
 </ul>
-<h3 id="_6">课后练习</h3>
+<h3 id="_7">课后练习</h3>
 <ol>
 <li>手算：字符串 <code>1a01b</code> 能拼出的最大数是多少？为什么不是 101？</li>
 <li>思考题：如果题目允许"可以不用完所有数字"，答案会变吗？为什么？</li>
 <li>在线练习：洛谷 P14357「拼数」，独立完成并提交评测。</li>
 </ol>
+<h2 id="_8">随堂自测</h2>
+<p>点击选项即可当场判分，选错会同时高亮正确项并给出解析，可以重新选择再判。</p>
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">1. 拼最大数时，为什么要把字符串中的全部数字都用上？</p>
+  <button class="quiz-opt">A. 因为题目要求一个数字都不能剩</button>
+  <button class="quiz-opt">B. 因为位数越多的正整数越大，少用一个数字就少一位，再大的首位也补不回来</button>
+  <button class="quiz-opt">C. 因为字母会自动变成数字</button>
+  <button class="quiz-opt">D. 因为计数排序要求个数相等</button>
+  <p class="quiz-exp" hidden>解析：正文「观察一」：两个无前导零的正整数先比位数，位数多的更大；全部用上才能让位数达到最大。</p>
+</div>
+
+<div class="quiz" data-answer="C">
+  <p class="quiz-q">2. 数字只有 0~9 十种时，正文采用的排序方法是？</p>
+  <button class="quiz-opt">A. 快速排序</button>
+  <button class="quiz-opt">B. 冒泡排序</button>
+  <button class="quiz-opt">C. 计数排序：统计每个数字出现次数，再从 9 到 0 依次输出</button>
+  <button class="quiz-opt">D. 归并排序</button>
+  <p class="quiz-exp" hidden>解析：取值只有 10 种，统计次数再降序输出即为计数排序，时间 O(|s|)，且降序排列首位必为非零数字，不存在前导零问题。</p>
+</div>
 
 
 
@@ -988,6 +1057,10 @@
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
   
+    <div class="md-copyright__highlight">
+      《Hello，竞赛！——中小学信息技术竞赛数字教材》· 实验教学作品
+    </div>
+  
   
     Made with
     <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
@@ -1013,6 +1086,8 @@
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/javascripts/quiz.js"></script>
       
     
   </body>

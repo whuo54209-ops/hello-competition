@@ -51,6 +51,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -623,7 +625,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        代码实现
+        动画演示
       
     </span>
   </a>
@@ -634,7 +636,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        复杂度分析
+        代码实现
       
     </span>
   </a>
@@ -643,6 +645,17 @@
         
           <li class="md-nav__item">
   <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        复杂度分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         课后练习
@@ -654,6 +667,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        随堂自测
+      
+    </span>
+  </a>
   
 </li>
       
@@ -767,7 +791,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        代码实现
+        动画演示
       
     </span>
   </a>
@@ -778,7 +802,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        复杂度分析
+        代码实现
       
     </span>
   </a>
@@ -787,6 +811,17 @@
         
           <li class="md-nav__item">
   <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        复杂度分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         课后练习
@@ -798,6 +833,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        随堂自测
+      
+    </span>
+  </a>
   
 </li>
       
@@ -866,7 +912,11 @@
 </tr>
 </tbody>
 </table>
-<h3 id="_4">代码实现</h3>
+<h3 id="_4">动画演示</h3>
+<p>点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。</p>
+<div class="anim-slot"><iframe src="../animations/xor.html" class="anim-frame" style="height:2310px" loading="lazy"></iframe></div>
+
+<h3 id="_5">代码实现</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// P14359 [CSP-J 2025] 异或和</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">// 任务：把数组切成最多段互不相交的区间，每段的异或和都等于 k，求最多段数。</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">//</span>
@@ -952,17 +1002,36 @@
 <a id="__codelineno-0-83" name="__codelineno-0-83" href="#__codelineno-0-83"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <a id="__codelineno-0-84" name="__codelineno-0-84" href="#__codelineno-0-84"></a><span class="p">}</span>
 </code></pre></div>
-<h3 id="_5">复杂度分析</h3>
+<h3 id="_6">复杂度分析</h3>
 <ul>
 <li>时间复杂度 O(n)：单次扫描，每步 O(1) 查询与插入；</li>
 <li>空间复杂度 O(2<sup>20</sup>)：前缀值集合的 bool 数组。</li>
 </ul>
-<h3 id="_6">课后练习</h3>
+<h3 id="_7">课后练习</h3>
 <ol>
 <li>当 k=0 且序列全是 0（长度为 n）时，答案是多少？为什么？</li>
 <li>思考题：切段后为什么必须把当前 pref[i] 立即加入新集合？举一个漏加就会丢段的例子。</li>
 <li>在线练习：洛谷 P14359「异或和」，独立完成并提交评测。</li>
 </ol>
+<h2 id="_8">随堂自测</h2>
+<p>点击选项即可当场判分，选错会同时高亮正确项并给出解析，可以重新选择再判。</p>
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">1. 记 pref[i]=a<sub>1</sub>⊕…⊕a<sub>i</sub>，区间 (j+1..i) 的异或和等于？</p>
+  <button class="quiz-opt">A. pref[i] - pref[j]</button>
+  <button class="quiz-opt">B. pref[i] ⊕ pref[j]</button>
+  <button class="quiz-opt">C. pref[i] ⊕ pref[j] ⊕ a<sub>j</sub></button>
+  <button class="quiz-opt">D. pref[i] & pref[j]</button>
+  <p class="quiz-exp" hidden>解析：异或满足 x⊕x=0、x⊕0=x，pref[j] 中的前 j 项与 pref[i] 异或后恰好抵消，剩下正是区间 (j+1..i) 的异或和；它等于 k 当且仅当 pref[j]=pref[i]⊕k。</p>
+</div>
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">2. 贪心切段后，为什么必须立刻把当前 pref[i] 加入新一段的集合？</p>
+  <button class="quiz-opt">A. 为了让集合元素个数保持不变</button>
+  <button class="quiz-opt">B. 因为 pref[i] 是新一段的起点前缀，下一段可以从 i+1 开始，漏加会丢掉本可切出的段</button>
+  <button class="quiz-opt">C. 因为不加会数组越界</button>
+  <button class="quiz-opt">D. 因为异或结果必须成对出现</button>
+  <p class="quiz-exp" hidden>解析：切段后集合清空，但新一段的左端点 j 可以取 i，即以 pref[i] 为起点前缀；漏加这一步会把后续本可切出的段漏掉。</p>
+</div>
 
 
 
@@ -1037,6 +1106,10 @@
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
   
+    <div class="md-copyright__highlight">
+      《Hello，竞赛！——中小学信息技术竞赛数字教材》· 实验教学作品
+    </div>
+  
   
     Made with
     <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
@@ -1062,6 +1135,8 @@
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/javascripts/quiz.js"></script>
       
     
   </body>

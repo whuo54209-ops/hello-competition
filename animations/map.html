@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 地图探险 · 机器人模拟 | CSP-J 2024</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f2f5f9;color:#1f2937}
+header{background:linear-gradient(135deg,#065f46,#10b981);color:#fff;padding:22px 28px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.92;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+h2{font-size:17px;margin:0 0 10px;color:#065f46}h3{font-size:15px;margin:14px 0 8px}
+p,li{font-size:14px;line-height:1.7}code{background:#ecfdf5;padding:1px 6px;border-radius:6px;font-size:13px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:700px){.grid2,.grid4{grid-template-columns:1fr 1fr}}
+button{border:0;border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0;background:#059669;color:#fff}
+button.secondary{background:#e2e8f0;color:#1e293b}button.orange{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{flex:1;min-width:120px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:24px;display:block}.stat span{font-size:13px;color:#64748b}
+#grid{display:inline-grid;gap:3px;background:#e2e8f0;padding:6px;border-radius:10px}
+.cell{width:44px;height:44px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none}
+.cell.obs{background:#334155;color:#fff;border-color:#334155}
+.cell.visited{background:#d1fae5}.cell.robot{background:#f59e0b;color:#fff;font-weight:700;border-color:#b45309;box-shadow:0 0 0 3px #fde68a}
+.cell.start{outline:2px dashed #059669;outline-offset:-4px}
+#stepText{background:#ecfdf5;border-left:4px solid #059669;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.7;min-height:52px}
+#log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;height:190px;overflow:auto;font-size:13px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+</style></head><body>
+<header><h1>🗺️ 第 2 题 · 地图探险 —— 机器人逐格模拟</h1><p>CSP-J 2024 T2 · 核心思想：按步模拟；每步先看前方，撞墙 / 出界就原地右转，否则前进一格。</p></header>
+<div class="wrap">
+
+<div class="card"><h2>📌 题目大意与规则</h2>
+<p>一张 <b>n 行 × m 列</b> 的字符地图（题面里 <code>.</code> = 空地、<code>x</code> = 障碍；本演示用 ⬛ 画障碍，点格子即可切换）。机器人从起点出发，面向某个方向，共走 <b>k</b> 步。问 k 步后机器人走过多少个<b>不同</b>的格子（起点算 1 个）。</p>
+<p><b>每一步的规则（恰好是本题的模拟核心）：</b>看正前方一格 —— 若前方是障碍或超出地图边界，则<b>原地右转 90°</b>（这一步不移动，只转身）；否则<b>向前走一格</b>，并把新格子记为已访问。</p>
+<p>方向约定（与洛谷题面一致）：<code>0 = 东 →，1 = 南 ↓，2 = 西 ←，3 = 北 ↑</code>；右转即方向编号 +1 再对 4 取余。</p>
+<p style="font-size:13px;color:#64748b">原题规模：多组测试数据 <code>T ≤ 5</code>，<code>n, m ≤ 10³</code>，<code>k ≤ 10⁶</code>，坐标从 1 开始，起点保证是空地。本演示一次只演一组、行列最多 12、步数最多 200，够把过程讲清楚就行。</p></div>
+
+<div class="card"><h2>⚙️ 参数设置（每个参数的含义与取值范围）</h2>
+<div class="grid4">
+<div><label>行数 n</label><input type="number" id="inN" value="5" min="1" max="12"><p style="font-size:12px;color:#64748b">地图行数，1–12（演示取小值；过大格子看不清）。</p></div>
+<div><label>列数 m</label><input type="number" id="inM" value="6" min="1" max="12"><p style="font-size:12px;color:#64748b">地图列数，1–12。</p></div>
+<div><label>步数 k</label><input type="number" id="inK" value="12" min="0" max="200"><p style="font-size:12px;color:#64748b">机器人要走的总步数，0–200。</p></div>
+<div><label>朝向 d</label><select id="inD"><option value="0">0 东 →</option><option value="1" selected>1 南 ↓</option><option value="2">2 西 ←</option><option value="3">3 北 ↑</option></select><p style="font-size:12px;color:#64748b">起点朝向，0–3。</p></div>
+</div>
+<div class="grid2">
+<div><label>起点行 x（从 1 开始数）</label><input type="number" id="inX" value="2" min="1" max="12"></div>
+<div><label>起点列 y（从 1 开始数）</label><input type="number" id="inY" value="2" min="1" max="12"></div>
+</div>
+<p style="font-size:13px;color:#64748b">障碍设置：<b>直接点击地图格子</b>即可切换“空地 ↔ 障碍”（⬛）。也可以点下面按钮随机生成或加载样例。改 <b>k / 起点 / 朝向</b> 或点格子改障碍后点【开始模拟】；改 <b>行数 / 列数</b> 后要先点【应用行列】重建地图。</p>
+<button class="secondary" onclick="applyParams()">应用行列 / 重建空地图</button>
+<button class="secondary" onclick="randomMap()">🎲 随机生成地图</button>
+<button class="secondary" onclick="loadSample()">加载样例地图</button>
+<button class="secondary" onclick="clearObs()">清除全部障碍</button>
+<p class="note">💡 <b>注意：</b>起点格不能是障碍（若点中了起点，会自动把它恢复为空地）。已访问格数只计“不同格子”，重复路过不重复计数。</p>
+</div>
+
+<div class="card"><h2>▶️ 演示控制</h2>
+<button onclick="startSim()">▶ 开始 / 重新模拟</button>
+<button onclick="prevStep()">◀ 上一步</button>
+<button onclick="nextStep()">下一步 ▶</button>
+<button class="orange" id="autoBtn" onclick="toggleAuto()">⏯ 自动播放</button>
+<button class="secondary" onclick="resetSim()">↺ 重置</button>
+<span id="progress" style="font-size:13px;color:#64748b;margin-left:8px"></span>
+<div id="stepText" style="margin-top:12px">点“开始模拟”后，这里会逐条解释每一步：前方是什么？转身还是前进？</div></div>
+
+<div class="card"><h2>📊 当前状态</h2>
+<div class="stats">
+<div class="stat"><b id="stStep">0</b><span>已走步数 / 总步数 k</span></div>
+<div class="stat"><b id="stPos">—</b><span>机器人位置（行，列）</span></div>
+<div class="stat"><b id="stDir">—</b><span>当前朝向</span></div>
+<div class="stat"><b id="stVis" style="color:#059669">1</b><span>已访问不同格数</span></div>
+</div>
+<h3>地图（点击格子切换障碍；🟧 = 机器人，绿色 = 走过，⬛ = 障碍）</h3>
+<div id="grid"></div>
+<p style="font-size:13px;color:#64748b">行、列均从 1 开始数；左上角为 (1,1)。</p>
+</div>
+
+<div class="card"><h2>📝 步骤日志（每步动作）</h2><div id="log">（日志为空）</div></div>
+</div>
+<script>
+const DIRS=[[0,1],[1,0],[0,-1],[-1,0]], ARROW=['→','↓','←','↑'], DNAME=['东','南','西','北'];
+let n=5,m=6,k=12,sx=1,sy=1,dir=1;
+let obs=new Set(); // "r,c" 0-based
+let snaps=[], idx=0, timer=null;
+function key(r,c){return r+','+c;}
+function applyParams(){
+  n=Math.max(1,Math.min(12,parseInt(document.getElementById('inN').value)||5));
+  m=Math.max(1,Math.min(12,parseInt(document.getElementById('inM').value)||6));
+  obs=new Set(); buildGrid(); resetSim();
+}
+function loadSample(){
+  n=5;m=6; document.getElementById('inN').value=5; document.getElementById('inM').value=6;
+  document.getElementById('inK').value=12; document.getElementById('inX').value=2; document.getElementById('inY').value=2; document.getElementById('inD').value=1;
+  obs=new Set([key(1,3),key(2,1),key(3,4),key(0,4)]); buildGrid(); resetSim();
+}
+function randomMap(){
+  applyParamsSilent(); obs=new Set();
+  for(let r=0;r<n;r++)for(let c=0;c<m;c++){ if(Math.random()<0.2) obs.add(key(r,c)); }
+  buildGrid(); resetSim();
+}
+function applyParamsSilent(){
+  n=Math.max(1,Math.min(12,parseInt(document.getElementById('inN').value)||5));
+  m=Math.max(1,Math.min(12,parseInt(document.getElementById('inM').value)||6));
+}
+function clearObs(){obs=new Set();buildGrid();resetSim();}
+function buildGrid(){
+  const g=document.getElementById('grid'); g.style.gridTemplateColumns=`repeat(${m},44px)`; g.innerHTML='';
+  for(let r=0;r<n;r++)for(let c=0;c<m;c++){
+    const d=document.createElement('div'); d.className='cell'; d.dataset.r=r; d.dataset.c=c;
+    d.onclick=()=>{ const k2=key(r,c); if(obs.has(k2)) obs.delete(k2); else obs.add(k2); buildGrid(); simulate(); idx=Math.min(idx,snaps.length-1); render(); };
+    g.appendChild(d);
+  }
+}
+function readStart(){
+  k=Math.max(0,Math.min(200,parseInt(document.getElementById('inK').value)||0));
+  sx=Math.max(1,Math.min(n,parseInt(document.getElementById('inX').value)||1))-1;
+  sy=Math.max(1,Math.min(m,parseInt(document.getElementById('inY').value)||1))-1;
+  dir=parseInt(document.getElementById('inD').value)||0;
+  obs.delete(key(sx,sy));
+}
+function simulate(){
+  readStart();
+  snaps=[{r:sx,c:sy,d:dir,visited:new Set([key(sx,sy)]),text:`初始：第 0 步，机器人在 (${sx+1},${sy+1})，朝${DNAME[dir]} ${ARROW[dir]}，已访问 1 格（起点）。`}];
+  let r=sx,c=sy,d=dir; const visited=new Set([key(sx,sy)]);
+  for(let step=1;step<=k;step++){
+    const nr=r+DIRS[d][0], nc=c+DIRS[d][1];
+    let text='';
+    if(nr<0||nr>=n||nc<0||nc>=m){
+      d=(d+1)%4; text=`第 ${step} 步：前方 (${nr+1},${nc+1}) 超出地图边界 → 原地右转，现在朝${DNAME[d]} ${ARROW[d]}，位置不变 (${r+1},${c+1})，已访问 ${visited.size} 格。`;
+    }else if(obs.has(key(nr,nc))){
+      d=(d+1)%4; text=`第 ${step} 步：前方 (${nr+1},${nc+1}) 是障碍 ⬛ → 原地右转，现在朝${DNAME[d]} ${ARROW[d]}，位置不变 (${r+1},${c+1})，已访问 ${visited.size} 格。`;
+    }else{
+      const isNew=!visited.has(key(nr,nc)); r=nr;c=nc; visited.add(key(nr,nc));
+      text=`第 ${step} 步：前方 (${nr+1},${nc+1}) 是空地 → 前进一格到 (${r+1},${c+1})，${isNew?'新格子，已访问格数 +1。':'这个格子以前来过，已访问格数不变。'} 现在已访问 ${visited.size} 格，朝${DNAME[d]} ${ARROW[d]}。`;
+    }
+    snaps.push({r,c,d,visited:new Set(visited),text});
+  }
+}
+function render(){
+  const s=snaps[idx]||{r:sx,c:sy,d:dir,visited:new Set([key(sx,sy)])};
+  document.querySelectorAll('.cell').forEach(cell=>{
+    const r=+cell.dataset.r, c=+cell.dataset.c;
+    cell.className='cell'+(obs.has(key(r,c))?' obs':'')+(s.visited.has(key(r,c))&&!obs.has(key(r,c))?' visited':'')+((r===s.r&&c===s.c)?' robot':'')+((r===sx&&c===sy)?' start':'');
+    cell.textContent=obs.has(key(r,c))?'⬛':(r===s.r&&c===s.c)?ARROW[s.d]:'';
+  });
+  document.getElementById('stStep').textContent=idx+' / '+k;
+  document.getElementById('stPos').textContent=`(${s.r+1}, ${s.c+1})`;
+  document.getElementById('stDir').textContent=`${DNAME[s.d]} ${ARROW[s.d]}`;
+  document.getElementById('stVis').textContent=s.visited.size;
+  document.getElementById('progress').textContent=`步骤 ${idx} / ${k}`;
+  document.getElementById('stepText').textContent=s.text||'';
+  const log=document.getElementById('log');
+  log.textContent=snaps.slice(0,idx+1).map(x=>x.text).join('\n')||'（日志为空）';
+  log.scrollTop=log.scrollHeight;
+}
+function syncSize(){
+  const nn=Math.max(1,Math.min(12,parseInt(document.getElementById('inN').value)||5));
+  const mm=Math.max(1,Math.min(12,parseInt(document.getElementById('inM').value)||6));
+  if(nn===n&&mm===m) return;
+  n=nn;m=mm;
+  const keep=new Set(); obs.forEach(kk=>{const a=kk.split(','); if(+a[0]<n&&+a[1]<m) keep.add(kk);});
+  obs=keep; buildGrid();
+}
+function startSim(){stopAuto();syncSize();simulate();idx=0;buildGrid();render();}
+function nextStep(){if(!snaps.length)startSim();if(idx<snaps.length-1){idx++;render();}else stopAuto();}
+function prevStep(){if(idx>0){idx--;render();}}
+function resetSim(){stopAuto();syncSize();simulate();idx=0;buildGrid();render();}
+function toggleAuto(){
+  if(timer){stopAuto();return;}
+  if(!snaps.length)startSim(); if(idx>=snaps.length-1)idx=0;
+  document.getElementById('autoBtn').textContent='⏸ 暂停';
+  timer=setInterval(()=>{if(idx>=snaps.length-1)stopAuto();else{idx++;render();}},800);
+}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;}document.getElementById('autoBtn').textContent='⏯ 自动播放';}
+buildGrid(); loadSample();
+</script></body></html>
