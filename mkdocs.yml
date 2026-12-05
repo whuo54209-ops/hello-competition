@@ -1,0 +1,52 @@
+site_name: Hello，竞赛！——中小学信息技术竞赛数字教材
+site_description: 面向 CSP-J 的数字教材平台：8 道真题、完整 C++ 代码、知识点讲解与课后练习
+
+theme:
+  name: material
+  language: zh
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换到深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换到浅色模式
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - content.code.copy
+    - content.code.annotate
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - attr_list
+
+plugins:
+  - search:
+      lang: zh
+
+nav:
+  - 首页: index.md
+  - 第 1 章 走进信息技术竞赛: chapter1.md
+  - 第 2 章 排序与贪心（拼数）: chapter2.md
+  - 第 3 章 模拟与构造（座位·扑克牌）: chapter3.md
+  - 第 4 章 搜索与图论初步（地图探险·接龙）: chapter4.md
+  - 第 5 章 前缀思想与贪心（异或和）: chapter5.md
+  - 第 6 章 动态规划初步（小木棍·多边形）: chapter6.md
