@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 扑克牌 · 去重统计 | CSP-J 2024</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f2f5f9;color:#1f2937}
+header{background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff;padding:22px 28px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.92;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+h2{font-size:17px;margin:0 0 10px;color:#1e40af}h3{font-size:15px;margin:14px 0 8px}
+p,li{font-size:14px;line-height:1.7}code{background:#eef2ff;padding:1px 6px;border-radius:6px;font-size:13px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+textarea{min-height:76px;resize:vertical;font-family:ui-monospace,Menlo,monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+button{border:0;border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0;background:#2563eb;color:#fff}
+button.secondary{background:#e2e8f0;color:#1e293b}button.green{background:#16a34a}button.orange{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{flex:1;min-width:140px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:26px;display:block}.stat span{font-size:13px;color:#64748b}
+.cards{display:flex;flex-wrap:wrap;gap:10px;min-height:96px}
+.pcard{width:64px;height:88px;border:2px solid #cbd5e1;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+.pcard .suit{font-size:24px}.pcard .rank{font-size:18px}.pcard.red{color:#dc2626}.pcard.black{color:#1f2937}
+.pcard.first{border-color:#16a34a;background:#f0fdf4}.pcard.dup{border-color:#dc2626;background:#fef2f2;animation:shake .3s}
+.pcard .tag{font-size:11px;font-weight:600}.pcard.pending{opacity:.35;border-style:dashed}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#stepText{background:#eff6ff;border-left:4px solid #2563eb;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.7;min-height:52px}
+#log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;height:180px;overflow:auto;font-size:13px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.legend{font-size:13px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 12px}.g{background:#16a34a}.r{background:#dc2626}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+</style></head><body>
+<header><h1>🃏 第 1 题 · 扑克牌 —— 去重统计</h1><p>CSP-J 2024 T1 · 核心思想：用“集合”记录已见过的牌；每读一张牌，先查集合，再决定是新牌还是重复牌。</p></header>
+<div class="wrap">
+
+<div class="card"><h2>📌 题目大意</h2>
+<p>一副扑克共 <b>52</b> 张（4 种花色 × 13 个点数）。依次给出 <b>n</b> 张牌（可能重复），问：已经出现了多少种不同的牌？还差多少种才能凑齐一副，即需要再借 <b>52 − 已见种类数</b> 张牌。</p>
+<p>牌的写法（与题面一致）：花色 <code>D</code>（方片 ♦）<code>C</code>（草花 ♣）<code>H</code>（红桃 ♥）<code>S</code>（黑桃 ♠）；点数 <code>A 2 3 4 5 6 7 8 9 T J Q K</code>，其中 <b>10 写作大写字母 <code>T</code></b>（题面的点数表就是 A23456789TJQK，所以每张牌都恰好 2 个字符）。例如 <code>SA</code> = 黑桃 A，<code>DQ</code> = 方片 Q，<code>HT</code> = 红桃 10。</p></div>
+
+<div class="card"><h2>⚙️ 参数设置（每个参数的含义与取值范围）</h2>
+<div class="grid2"><div>
+<label>牌的序列（文本框）</label>
+<textarea id="cardsInput">SA DQ H3 SA CT DQ H3 SK</textarea>
+<p style="font-size:13px;color:#64748b">含义：要逐张读入的牌。每张牌用“花色+点数”表示，牌与牌之间用空格或换行分隔。合法花色 D/C/H/S，点数 A/2–9/T（T 代表 10）/J/Q/K；不合法的牌会被标出并跳过（不计入步骤）。</p>
+<label>随机抽牌张数 n（用于“随机抽 n 张”）</label>
+<input type="number" id="randN" value="10" min="1" max="52">
+<p style="font-size:13px;color:#64748b">含义：从完整一副 52 张中有放回地随机抽 n 张（可重复，模拟多次给牌）。取值 1–52。</p>
+</div><div>
+<p><b>快捷操作：</b></p>
+<button class="secondary" onclick="loadExample()">加载样例</button>
+<button class="secondary" onclick="randomCards()">随机 52 张内抽 n 张</button>
+<button class="secondary" onclick="fullDeck()">完整一副（52 张）</button>
+<button class="secondary" onclick="clearAll()">清空</button>
+<p class="note"><b>算法：</b>维护一个“已见集合” <code>seen</code>。读到牌 x：若 x ∉ seen → 新牌，加入集合，种类数 +1；若 x ∈ seen → 重复牌，种类数不变。最后答案 = 52 − |seen|。</p>
+<p style="font-size:13px">图例：<span class="dot g"></span>首次出现（绿）<span class="dot r"></span>重复出现（红）</p>
+</div></div></div>
+
+<div class="card"><h2>▶️ 演示控制</h2>
+<button class="green" onclick="startDemo()">▶ 开始 / 重新演示</button>
+<button onclick="prevStep()">◀ 上一步</button>
+<button onclick="nextStep()">下一步 ▶</button>
+<button class="orange" id="autoBtn" onclick="toggleAuto()">⏯ 自动播放</button>
+<button class="secondary" onclick="resetDemo()">↺ 重置</button>
+<span id="progress" style="font-size:13px;color:#64748b;margin-left:8px"></span>
+<div id="stepText" style="margin-top:12px">点“开始演示”后，这里会逐张解释：这张牌以前见过吗？种类数怎么变？</div></div>
+
+<div class="card"><h2>📊 当前状态</h2>
+<div class="stats">
+<div class="stat"><b id="stRead">0</b><span>已读牌数 / 总牌数</span></div>
+<div class="stat"><b id="stDistinct" style="color:#16a34a">0</b><span>已见种类数 |seen|</span></div>
+<div class="stat"><b id="stDup" style="color:#dc2626">0</b><span>重复牌数</span></div>
+<div class="stat"><b id="stNeed" style="color:#2563eb">52</b><span>还需借牌数 52 − |seen|</span></div>
+</div>
+<h3>牌面（按读入顺序；灰色虚线 = 还没读到）</h3>
+<div class="cards" id="cardsArea"></div>
+<p id="invalidMsg" style="font-size:13px;color:#dc2626"></p>
+</div>
+
+<div class="card"><h2>📝 步骤日志</h2><div id="log">（日志为空）</div></div>
+
+<div class="card"><h2>💡 为什么这样算？</h2>
+<p>重复的牌不能重复计数，所以必须用集合去重，而不是直接数 n。52 是常数（4×13），与 n 无关；即使同一张牌反复出现，种类数最多也是 52，还需借牌数最小为 0（题面 n ≤ 52）。</p></div>
+</div>
+<script>
+const SUIT={S:'♠',H:'♥',D:'♦',C:'♣'};
+function rankTxt(r){return r==='T'?'10':r;}
+let cards=[], steps=[], idx=0, timer=null;
+function parseCards(){
+  const raw=document.getElementById('cardsInput').value.trim();
+  const toks=raw?raw.split(/\s+/):[];
+  const valid=[], invalid=[];
+  const re=/^([SHDC])(10|T|A|[2-9JQK])$/i;   // 题面规定 10 记作 T，这里顺带兼容手写 10
+  toks.forEach(t=>{const m=t.toUpperCase().match(re); if(m) valid.push(m[1]+(m[2]==='10'?'T':m[2])); else invalid.push(t);});
+  document.getElementById('invalidMsg').textContent = invalid.length?('⚠ 不合法、已跳过：'+invalid.join('、')):'';
+  return valid;
+}
+function loadExample(){document.getElementById('cardsInput').value='SA DQ H3 SA CT DQ H3 SK';resetDemo();}
+function randomCards(){
+  const n=Math.max(1,Math.min(52,parseInt(document.getElementById('randN').value)||10));
+  const suits=['S','H','D','C'], ranks=['A','2','3','4','5','6','7','8','9','T','J','Q','K'], out=[];
+  for(let i=0;i<n;i++) out.push(suits[Math.floor(Math.random()*4)]+ranks[Math.floor(Math.random()*13)]);
+  document.getElementById('cardsInput').value=out.join(' '); resetDemo();
+}
+function fullDeck(){
+  const suits=['S','H','D','C'], ranks=['A','2','3','4','5','6','7','8','9','T','J','Q','K'], out=[];
+  suits.forEach(s=>ranks.forEach(r=>out.push(s+r)));
+  document.getElementById('cardsInput').value=out.join(' '); resetDemo();
+}
+function clearAll(){document.getElementById('cardsInput').value='';resetDemo();}
+function buildSteps(){
+  cards=parseCards(); steps=[]; const seen=new Set();
+  cards.forEach((c,i)=>{
+    const isNew=!seen.has(c); if(isNew) seen.add(c);
+    steps.push({card:c,isNew,distinct:seen.size,dup:i+1-seen.size,
+      text:`第 ${i+1} 张：${c}（${SUIT[c[0]]} ${rankTxt(c.slice(1))}）。${isNew?'以前没见过 → 首次出现，加入集合，种类数变为 '+seen.size+'。':'以前见过 → 重复牌，集合不变，种类数仍为 '+seen.size+'。'} 还需借牌数 = 52 − ${seen.size} = ${52-seen.size}。`});
+  });
+}
+function render(){
+  const area=document.getElementById('cardsArea'); area.innerHTML='';
+  cards.forEach((c,i)=>{
+    const d=document.createElement('div');
+    const done=i<idx;
+    d.className='pcard '+(c[0]==='H'||c[0]==='D'?'red':'black')+(done?(steps[i].isNew?' first':' dup'):' pending');
+    d.innerHTML=`<div class="suit">${SUIT[c[0]]}</div><div class="rank">${rankTxt(c.slice(1))}</div><div class="tag">${done?(steps[i].isNew?'✓ 首次':'✗ 重复'):'未读'}</div>`;
+    area.appendChild(d);
+  });
+  if(!cards.length) area.innerHTML='<span style="color:#94a3b8;font-size:14px">暂无牌，请先输入或随机生成。</span>';
+  const distinct=idx?steps[idx-1].distinct:0, dup=idx?steps[idx-1].dup:0;
+  document.getElementById('stRead').textContent=idx+' / '+cards.length;
+  document.getElementById('stDistinct').textContent=distinct;
+  document.getElementById('stDup').textContent=dup;
+  document.getElementById('stNeed').textContent=52-distinct;
+  document.getElementById('progress').textContent=cards.length?`步骤 ${idx} / ${cards.length}`:'';
+  document.getElementById('stepText').textContent= idx?steps[idx-1].text:(cards.length?'已就绪，点“下一步”读第 1 张牌。':'请先输入牌。');
+  const log=document.getElementById('log');
+  log.textContent= idx?steps.slice(0,idx).map(s=>s.text).join('\n'):'（日志为空）';
+  log.scrollTop=log.scrollHeight;
+}
+function startDemo(){stopAuto();buildSteps();idx=0;render();}
+function nextStep(){if(!steps.length)startDemo();if(idx<steps.length){idx++;render();}else stopAuto();}
+function prevStep(){if(idx>0){idx--;render();}}
+function resetDemo(){stopAuto();buildSteps();idx=0;render();}
+function toggleAuto(){
+  if(timer){stopAuto();return;}
+  if(!steps.length)startDemo();
+  if(idx>=steps.length)idx=0;
+  document.getElementById('autoBtn').textContent='⏸ 暂停';
+  timer=setInterval(()=>{if(idx>=steps.length){stopAuto();}else{idx++;render();}},900);
+}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;}document.getElementById('autoBtn').textContent='⏯ 自动播放';}
+resetDemo();
+</script></body></html>

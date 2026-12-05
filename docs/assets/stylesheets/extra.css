@@ -1,0 +1,204 @@
+/* 《Hello，竞赛！》自定义样式 —— 新拟物派（Neumorphism / StyleKit 规范）
+   色板：基底 #e0e5ec / 阴影灰 #b8bcc2 / 高光 #ffffff / 强调紫罗兰 #6d5dfc
+         成功 #4ecdc4 / 警示 #ff6b6b / 文字深灰 #3d4451
+   阴影语言：凸起 = 8px 8px 16px #b8bcc2, -8px -8px 16px #ffffff
+             凹陷 = 同值对 + inset；hover 阴影减半并上浮；按下/选中翻转为 inset。
+   圆角：卡片 24px、按钮 16px。无实色边框，层次只靠双阴影。
+   边界：深色（slate）不硬套新拟物，只保留大圆角与干净样式；
+         章节正文区域不压低对比，风格主要落在首页与组件层。 */
+
+/* ---------- 浅色模式：内容区基底向 #e0e5ec 靠拢（仅承载组件的区域） ---------- */
+[data-md-color-scheme="default"] .neu-page {
+  background: #e0e5ec;
+  color: #3d4451;
+  border-radius: 24px;
+  padding: 1.2rem 1.4rem 1.6rem;
+  margin-top: 0.6rem;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  text-align: center;
+  padding: 2.2rem 1rem 1.4rem;
+}
+.hero-badge {
+  display: inline-block;
+  padding: 0.35rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: #6d5dfc;
+  font-weight: 700;
+}
+.hero h1 {
+  font-size: 2.6rem;
+  margin: 0.7rem 0 0.4rem;
+  font-weight: 800;
+}
+.hero .hero-sub {
+  font-size: 1.05rem;
+  opacity: 0.85;
+  max-width: 640px;
+  margin: 0.4rem auto 1.4rem;
+}
+.hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.hero-btn {
+  display: inline-block;
+  padding: 0.75rem 1.9rem;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none !important;
+  transition: all 0.18s ease;
+}
+.hero-btn-primary { background: #6d5dfc; color: #fff !important; }
+.hero-btn-primary:hover { transform: translateY(-2px); }
+
+/* 浅色：新拟物凸起/凹陷 */
+[data-md-color-scheme="default"] .hero-badge {
+  background: #e0e5ec;
+  box-shadow: inset 4px 4px 8px #b8bcc2, inset -4px -4px 8px #ffffff;
+}
+[data-md-color-scheme="default"] .hero-btn-primary {
+  box-shadow: 8px 8px 16px #b8bcc2, -8px -8px 16px #ffffff;
+}
+[data-md-color-scheme="default"] .hero-btn-primary:hover {
+  box-shadow: 4px 4px 8px #b8bcc2, -4px -4px 8px #ffffff;
+}
+[data-md-color-scheme="default"] .hero-btn-ghost {
+  background: #e0e5ec; color: #3d4451 !important;
+  box-shadow: 8px 8px 16px #b8bcc2, -8px -8px 16px #ffffff;
+}
+[data-md-color-scheme="default"] .hero-btn-ghost:hover {
+  box-shadow: 4px 4px 8px #b8bcc2, -4px -4px 8px #ffffff;
+  transform: translateY(-2px);
+}
+[data-md-color-scheme="default"] .hero-btn-ghost:active {
+  box-shadow: inset 4px 4px 8px #b8bcc2, inset -4px -4px 8px #ffffff;
+}
+
+/* 深色：干净样式 + 大圆角，不套双阴影 */
+[data-md-color-scheme="slate"] .hero-btn-ghost {
+  border: 1px solid var(--md-default-fg-color--light);
+  color: var(--md-default-fg-color) !important;
+}
+[data-md-color-scheme="slate"] .hero-badge { background: rgba(109,93,252,0.18); }
+
+/* ---------- 卡片（章节导览 / 平台特色，基于 Material grid cards 结构微调） ---------- */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid.cards > ol > li {
+  border-radius: 24px !important;
+  transition: all 0.18s ease;
+}
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li,
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ol > li {
+  background: #e0e5ec;
+  border: none !important;
+  box-shadow: 8px 8px 16px #b8bcc2, -8px -8px 16px #ffffff;
+  color: #3d4451;
+}
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li:hover,
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ol > li:hover {
+  box-shadow: 4px 4px 8px #b8bcc2, -4px -4px 8px #ffffff;
+  transform: translateY(-2px);
+}
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li,
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ol > li {
+  border-radius: 24px;
+}
+
+/* ---------- 动画 iframe：凹陷槽 ---------- */
+.anim-slot {
+  border-radius: 24px;
+  padding: 10px;
+  margin: 0.8rem 0 1.2rem;
+}
+[data-md-color-scheme="default"] .anim-slot {
+  background: #e0e5ec;
+  box-shadow: inset 8px 8px 16px #b8bcc2, inset -8px -8px 16px #ffffff;
+}
+.anim-frame {
+  width: 100%;
+  border: none;
+  border-radius: 16px;
+  display: block;
+  background: #fff;
+}
+
+/* ---------- 随堂自测 ---------- */
+.quiz {
+  border-radius: 24px;
+  padding: 1rem 1.2rem 1.1rem;
+  margin: 1rem 0;
+}
+[data-md-color-scheme="default"] .quiz {
+  background: #e0e5ec;
+  box-shadow: 8px 8px 16px #b8bcc2, -8px -8px 16px #ffffff;
+  color: #3d4451;
+}
+[data-md-color-scheme="slate"] .quiz {
+  background: var(--md-code-bg-color);
+}
+.quiz-q { font-weight: 700; margin: 0.2rem 0 0.7rem; }
+.quiz-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 1rem;
+  margin: 0.5rem 0;
+  border: none;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+[data-md-color-scheme="default"] .quiz-opt {
+  background: #e0e5ec;
+  color: #3d4451;
+  box-shadow: 5px 5px 10px #b8bcc2, -5px -5px 10px #ffffff;
+}
+[data-md-color-scheme="default"] .quiz-opt:hover {
+  box-shadow: 3px 3px 6px #b8bcc2, -3px -3px 6px #ffffff;
+  transform: translateY(-1px);
+}
+/* 已答：选中的按钮翻转为凹陷（“按下去”） */
+[data-md-color-scheme="default"] .quiz-opt.picked {
+  box-shadow: inset 4px 4px 8px #b8bcc2, inset -4px -4px 8px #ffffff !important;
+}
+[data-md-color-scheme="slate"] .quiz-opt {
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+}
+/* 判对/判错：只做点缀（左侧色条 + 文字/符号着色），不做大面积实色填充 */
+.quiz-opt.correct {
+  color: #1f7a73 !important;
+  font-weight: 700;
+  box-shadow: inset 4px 4px 8px #b8bcc2, inset -4px -4px 8px #ffffff,
+              inset 6px 0 0 #4ecdc4 !important;
+}
+.quiz-opt.correct::after { content: " ✓ 正确"; color: #4ecdc4; font-weight: 800; }
+.quiz-opt.wrong {
+  color: #c0392b !important;
+  font-weight: 700;
+  box-shadow: inset 4px 4px 8px #b8bcc2, inset -4px -4px 8px #ffffff,
+              inset 6px 0 0 #ff6b6b !important;
+}
+.quiz-opt.wrong::after { content: " ✗"; color: #ff6b6b; font-weight: 800; }
+[data-md-color-scheme="slate"] .quiz-opt.correct { box-shadow: inset 6px 0 0 #4ecdc4 !important; color: #4ecdc4 !important; }
+[data-md-color-scheme="slate"] .quiz-opt.wrong { box-shadow: inset 6px 0 0 #ff6b6b !important; color: #ff6b6b !important; }
+.quiz-exp {
+  border-radius: 16px;
+  padding: 0.6rem 1rem;
+  margin: 0.7rem 0 0.2rem;
+  font-size: 0.85rem;
+}
+[data-md-color-scheme="default"] .quiz-exp {
+  background: #e0e5ec;
+  box-shadow: inset 4px 4px 8px #b8bcc2, inset -4px -4px 8px #ffffff;
+}
+[data-md-color-scheme="slate"] .quiz-exp { background: var(--md-default-bg-color); }
+
+/* 标题小美化 */
+.md-typeset h2 { border-bottom: 2px solid rgba(109,93,252,0.35); padding-bottom: 0.25rem; }

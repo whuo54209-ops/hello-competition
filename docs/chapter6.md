@@ -46,6 +46,12 @@
 208
 ```
 
+### 动画演示
+
+点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。
+
+<div class="anim-slot"><iframe src="../animations/sticks.html" class="anim-frame" style="height:1880px" loading="lazy"></iframe></div>
+
 ### 代码实现
 
 ```cpp
@@ -176,6 +182,12 @@ int main() {
 | 1 | n=5，长度 1 2 3 4 5 | `9` |
 | 2 | n=5，长度 2 2 3 8 10 | `6` |
 
+### 动画演示
+
+点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。
+
+<div class="anim-slot"><iframe src="../animations/polygon.html" class="anim-frame" style="height:2310px" loading="lazy"></iframe></div>
+
 ### 代码实现
 
 ```cpp
@@ -282,3 +294,35 @@ int main() {
 1. 手算长度 [2,2,3,8,10] 为什么答案是 6：按最大元逐个列出每个下标的贡献。
 2. 思考题：若把条件改成"和 ≥ 2× 最大值"，哪些子集的计数会发生变化？
 3. 在线练习：洛谷 P14360「多边形」，独立完成并提交评测。
+
+
+## 随堂自测
+
+点击选项即可当场判分，选错会同时高亮正确项并给出解析，可以重新选择再判。
+
+<div class="quiz" data-answer="C">
+  <p class="quiz-q">1. 小木棍中，数字 8 需要 7 根木棍、数字 1 只需要 2 根；恰好用 2 根木棍能拼出的最小正整数是？</p>
+  <button class="quiz-opt">A. 7</button>
+  <button class="quiz-opt">B. 4</button>
+  <button class="quiz-opt">C. 1</button>
+  <button class="quiz-opt">D. 无解</button>
+  <p class="quiz-exp" hidden>解析：代价表为 0–9 分别需 6、2、5、5、4、5、6、3、7、6 根；2 根只能拼数字 1，也是 n%7==2 时的前缀构造。</p>
+</div>
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">2. 一组木棍能拼成多边形，等价于下面哪一条（只需检查这一条）？</p>
+  <button class="quiz-opt">A. 木棍根数不少于 4 根</button>
+  <button class="quiz-opt">B. 全部木棍长度之和大于最长木棍长度的两倍</button>
+  <button class="quiz-opt">C. 最短边大于其余边之和的一半</button>
+  <button class="quiz-opt">D. 所有木棍长度互不相同</button>
+  <p class="quiz-exp" hidden>解析：每条边小于其余边之和等价于每条边小于总和的一半，最难满足的是最长边，故全部条件化简为「总和 > 2×最大值」，且根数 ≥3 会自动满足。</p>
+</div>
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">3. 多边形的 0/1 背包 DP 中，转移为什么必须倒序遍历和、且先查询贡献再把 a<sub>i</sub> 加入背包？</p>
+  <button class="quiz-opt">A. 倒序只是为了速度更快</button>
+  <button class="quiz-opt">B. 倒序保证每根棍只用一次；先查后加保证子集 S 只用下标小于 i 的棍，最大元唯一、不重不漏</button>
+  <button class="quiz-opt">C. 正序会除零错误</button>
+  <button class="quiz-opt">D. 因为答案要对 998244353 取模</button>
+  <p class="quiz-exp" hidden>解析：0/1 背包倒序遍历保证 dp 读到的是「未用过当前棍」的旧值；先查后加则保证枚举最大元 i 时，S 只由更小的下标组成，每个合法子集恰被计数一次。</p>
+</div>

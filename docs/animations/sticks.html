@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 小木棍 · 火柴拼最小数 | CSP-J 2024</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f2f5f9;color:#1f2937}
+header{background:linear-gradient(135deg,#92400e,#f59e0b);color:#fff;padding:22px 28px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.95;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+h2{font-size:17px;margin:0 0 10px;color:#92400e}h3{font-size:15px;margin:14px 0 8px}
+p,li{font-size:14px;line-height:1.7}code{background:#fef3c7;padding:1px 6px;border-radius:6px;font-size:13px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+input{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+button{border:0;border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0;background:#d97706;color:#fff}
+button.secondary{background:#e2e8f0;color:#1e293b}button.green{background:#16a34a}button.orange{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #e2e8f0;padding:7px 8px;text-align:center}th{background:#fffbeb}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{flex:1;min-width:130px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block;word-break:break-all}.stat span{font-size:13px;color:#64748b}
+#stepText{background:#fffbeb;border-left:4px solid #d97706;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.7;min-height:52px}
+#log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;height:180px;overflow:auto;font-size:13px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.seg-wrap{display:flex;flex-wrap:wrap;gap:8px;min-height:110px;align-items:flex-start;background:#111827;border-radius:12px;padding:16px}
+.digit{position:relative;width:52px;height:96px;flex:none}
+.seg{position:absolute;background:#374151;border-radius:3px;transition:background .2s}
+.seg.on{background:#fbbf24;box-shadow:0 0 10px #f59e0b}
+.seg.h{left:8px;width:36px;height:8px}.seg.v{top:10px;width:8px;height:34px}
+.seg.a{top:0}.seg.g{top:44px}.seg.d{top:88px}
+.seg.f{left:0}.seg.b{right:0}.seg.e{left:0;top:54px}.seg.c{right:0;top:54px}
+.numtext{font-family:ui-monospace,Menlo,monospace;font-size:18px;word-break:break-all;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+</style></head><body>
+<header><h1>🔥 第 3 题 · 小木棍 —— 用 n 根火柴拼出最小的数</h1><p>CSP-J 2024 T3 · 核心思想：位数越少，数越小；所以尽量用最“费火柴”的 8（7 根）来减少位数，余数决定前缀。</p></header>
+<div class="wrap">
+
+<div class="card"><h2>📌 题目大意</h2>
+<p>给定 <b>n</b> 根火柴（木棍），恰好用完，拼出一个<b>最小</b>的<b>正整数</b>（不能有前导 0，因此也不能把 0 本身当答案；拼不出时输出 <code>-1</code>）。每个数字要用的火柴数如下表（七段数码管的段数）：</p>
+<table><tr><th>数字</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+<tr><th>火柴数</th><td>6</td><td>2</td><td>5</td><td>5</td><td>4</td><td>5</td><td>6</td><td>3</td><td>7</td><td>6</td></tr></table>
+<p><b>为什么先拼 8？</b>一个数越小，首先位数要越少；8 一位就用掉 7 根，是“最费火柴”的数字，所以用 8 填充能让位数最少。位数定下来后，再让高位尽可能小。n 除以 7 的余数决定了开头要怎么拼（前缀），剩下的全补 8。</p>
+<p>小 n 对照表（可验证）：n=1→<code>-1</code>，2→<code>1</code>，3→<code>7</code>，4→<code>4</code>，5→<code>2</code>，6→<code>6</code>，7→<code>8</code>，8→<code>10</code>，9→<code>18</code>，10→<code>22</code>，11→<code>20</code>，12→<code>28</code>，13→<code>68</code>，14→<code>88</code>，18→<code>208</code>。</p></div>
+
+<div class="card"><h2>⚙️ 参数设置</h2>
+<label>木棍数 n（整数，1–100000）</label>
+<input type="number" id="inN" value="18" min="1" max="100000">
+<p style="font-size:13px;color:#64748b">含义：手里火柴的总根数，必须恰好用完。取值范围 1–100000（原题 <code>n ≤ 10⁵</code>，且有多组测试数据 <code>T</code>）。<b>演示时请取小值</b>（如 7、8、10、18），n 很大时答案有上万位，本页只画前 30 位并注明总位数。</p>
+<p><b>快捷取值：</b>
+<button class="secondary" onclick="setN(1)">n=1（无解）</button>
+<button class="secondary" onclick="setN(7)">n=7</button>
+<button class="secondary" onclick="setN(8)">n=8</button>
+<button class="secondary" onclick="setN(10)">n=10（特例）</button>
+<button class="secondary" onclick="setN(18)">n=18（样例）</button>
+<button class="secondary" onclick="setN(20)">n=20</button>
+<button class="secondary" onclick="setN(100)">n=100</button></p>
+<p class="note"><b>按 n % 7 分类（先定前缀，再补 8）：</b><br>
+余 0：全是 8；余 1：前缀 <code>10</code>（1 根落单拼不成数字，借一个 8 凑成 8 根拼 <code>10</code>）；余 2：前缀 <code>1</code>；余 3：n=3→<code>7</code>，n=10→<code>22</code>，其余前缀 <code>200</code>；余 4：n=4→<code>4</code>，其余前缀 <code>20</code>；余 5：前缀 <code>2</code>；余 6：前缀 <code>6</code>。前缀之后每 7 根补一个 8。</p>
+</div>
+
+<div class="card"><h2>▶️ 演示控制</h2>
+<button class="green" onclick="startDemo()">▶ 开始 / 重新演示</button>
+<button onclick="prevStep()">◀ 上一步</button>
+<button onclick="nextStep()">下一步 ▶</button>
+<button class="orange" id="autoBtn" onclick="toggleAuto()">⏯ 自动播放</button>
+<button class="secondary" onclick="resetDemo()">↺ 重置</button>
+<span id="progress" style="font-size:13px;color:#64748b;margin-left:8px"></span>
+<div id="stepText" style="margin-top:12px">点“开始演示”后，这里会按“算余数 → 定前缀 → 逐个补 8 → 验算”的顺序逐步解释。</div></div>
+
+<div class="card"><h2>📊 当前状态（七段数码管风格）</h2>
+<div class="stats">
+<div class="stat"><b id="stN">18</b><span>木棍数 n</span></div>
+<div class="stat"><b id="stQR">—</b><span>n ÷ 7 的商与余数</span></div>
+<div class="stat"><b id="stUsed">0</b><span>已用火柴 / n</span></div>
+<div class="stat"><b id="stLen">0</b><span>当前数字位数</span></div>
+</div>
+<h3>当前构造的数字</h3>
+<div class="seg-wrap" id="segArea"></div>
+<div class="numtext" id="numText" style="margin-top:10px">（尚未开始）</div>
+<p id="truncNote" style="font-size:13px;color:#64748b"></p>
+</div>
+
+<div class="card"><h2>📝 步骤日志</h2><div id="log">（日志为空）</div></div>
+</div>
+<script>
+const COST={0:6,1:2,2:5,3:5,4:4,5:5,6:6,7:3,8:7,9:6};
+const SEG={0:['a','b','c','d','e','f'],1:['b','c'],2:['a','b','g','e','d'],3:['a','b','g','c','d'],4:['f','g','b','c'],5:['a','f','g','c','d'],6:['a','f','g','e','c','d'],7:['a','b','c'],8:['a','b','c','d','e','f','g'],9:['a','b','c','d','f','g']};
+let steps=[], idx=0, timer=null, curN=18;
+function setN(v){document.getElementById('inN').value=v;resetDemo();}
+function solve(n){
+  if(n===1) return {prefix:'',eights:0,ans:'-1',reason:'n=1：1 根火柴拼不出任何数字（最少要 2 根拼 1），所以无解，输出 -1。'};
+  const r=n%7, q=Math.floor(n/7); let prefix='', eights=0, reason='';
+  if(r===0){prefix='';eights=q;reason='余数为 0：n 恰好是 7 的倍数，全部拼成 8，共 '+q+' 个 8。';}
+  else if(r===1){prefix='10';eights=(n-8)/7;reason='余数为 1：剩 1 根落单，拼不成数字。借一个 8（7 根）凑成 8 根，拼出最小的两位数 10，再补 '+eights+' 个 8。';}
+  else if(r===2){prefix='1';eights=q;reason='余数为 2：用 2 根拼最小的首位 1，再补 '+q+' 个 8。';}
+  else if(r===3){
+    if(n===3){prefix='7';eights=0;reason='n=3：直接用 3 根拼 7。';}
+    else if(n===10){prefix='22';eights=0;reason='特例 n=10：若按 200 开头会多用火柴，10 根拼出的最小数是 22（5+5 根）。';}
+    else{prefix='200';eights=(n-17)/7;reason='余数为 3（n>10）：用 17 根拼 200（5+6+6），比 22… 更小，因为第二位 0 比 2 小，再补 '+eights+' 个 8。';}
+  }
+  else if(r===4){
+    if(n===4){prefix='4';eights=0;reason='n=4：直接用 4 根拼 4。';}
+    else{prefix='20';eights=(n-11)/7;reason='余数为 4（n>4）：用 11 根拼 20（5+6），再补 '+eights+' 个 8。';}
+  }
+  else if(r===5){prefix='2';eights=q;reason='余数为 5：用 5 根拼 2（同耗 5 根的 2、3、5 中 2 最小），再补 '+q+' 个 8。';}
+  else{prefix='6';eights=q;reason='余数为 6：用 6 根拼 6（首位不能是 0，同耗 6 根的 0、6、9 中首位最小是 6），再补 '+q+' 个 8。';}
+  return {prefix,eights,ans:prefix+'8'.repeat(eights),reason};
+}
+function usedOf(s){return [...s].reduce((a,ch)=>a+COST[+ch],0);}
+function buildSteps(){
+  curN=Math.max(1,Math.min(100000,parseInt(document.getElementById('inN').value)||18));
+  document.getElementById('inN').value=curN;
+  const sol=solve(curN); steps=[];
+  steps.push({cur:'',text:`第 1 步 · 目标：用恰好 ${curN} 根火柴拼出最小的数。先想位数：一位最多用 7 根（拼 8），所以最少位数是 ⌈${curN}/7⌉ = ${Math.ceil(curN/7)} 位（n = 1 是唯一连一位都拼不出的情况，单独判 −1）。位数越少，数越小。`});
+  steps.push({cur:'',text:`第 2 步 · 算余数：${curN} ÷ 7 = ${Math.floor(curN/7)} 余 ${curN%7}。即 n % 7 = ${curN%7}，n / 7 = ${Math.floor(curN/7)}。`});
+  if(curN===1){steps.push({cur:'-1',text:`第 3 步 · ${sol.reason}最终答案：-1。`});return;}
+  steps.push({cur:sol.prefix,text:`第 3 步 · 定前缀：${sol.reason}前缀 = “${sol.prefix||'（无，直接全是 8）'}”，已用 ${usedOf(sol.prefix)} 根火柴。`});
+  if(sol.eights===0){
+    steps.push({cur:sol.ans,text:`第 4 步 · 无需补 8，前缀就是答案。验算：共用 ${usedOf(sol.ans)} 根 = n，最终答案 ${sol.ans}。`});
+  }else if(sol.eights<=20){
+    for(let i=1;i<=sol.eights;i++){
+      const cur=sol.prefix+'8'.repeat(i);
+      steps.push({cur,text:`第 ${3+i} 步 · 补第 ${i} 个 8：再用 7 根，当前数字 ${cur}，已用 ${usedOf(cur)} / ${curN} 根，还剩 ${curN-usedOf(cur)} 根。`});
+    }
+    steps.push({cur:sol.ans,text:`最后一步 · 验算：${sol.ans} 共用 ${usedOf(sol.ans)} 根 = n，位数 ${sol.ans.length}，最终答案 ${sol.ans}。`});
+  }else{
+    steps.push({cur:sol.ans,text:`第 4 步 · 一次性补 ${sol.eights} 个 8（个数太多，演示时合并为一步；逐个补的道理相同，每补一个 8 用 7 根）。验算：共用 ${usedOf(sol.ans)} 根 = n，位数 ${sol.ans.length}，最终答案共 ${sol.ans.length} 位。`});
+  }
+}
+function segHTML(d){
+  const on=new Set(SEG[d]);
+  return `<div class="digit">${['a','b','c','d','e','f','g'].map(s=>`<div class="seg ${s==='a'||s==='g'||s==='d'?'h':'v'} ${s} ${on.has(s)?'on':''}"></div>`).join('')}</div>`;
+}
+function render(){
+  const s=steps[idx]; if(!s) return;
+  const cur=s.cur;
+  document.getElementById('stN').textContent=curN;
+  document.getElementById('stQR').textContent=`${curN} ÷ 7 = ${Math.floor(curN/7)} 余 ${curN%7}`;
+  document.getElementById('stUsed').textContent=(cur==='-1'?0:usedOf(cur.replace(/[^0-9]/g,'')))+' / '+curN;
+  document.getElementById('stLen').textContent=cur==='-1'?'—':cur.length;
+  const area=document.getElementById('segArea');
+  if(cur==='-1'){area.innerHTML='<span style="color:#fbbf24;font-size:20px">-1（无解）</span>';}
+  else if(!cur){area.innerHTML='<span style="color:#9ca3af;font-size:15px">还没有拼出数字，先算余数、定前缀。</span>';}
+  else{const show=cur.slice(0,30); area.innerHTML=[...show].map(segHTML).join('');}
+  document.getElementById('numText').textContent=cur?('当前数字：'+(cur.length>60?cur.slice(0,60)+'…':cur)):'当前数字：（空）';
+  document.getElementById('truncNote').textContent=(cur&&cur.length>30)?`注：n 较大时只画出前 30 位七段管，完整答案共 ${cur.length} 位，见上方文字。`:'';
+  document.getElementById('progress').textContent=`步骤 ${idx+1} / ${steps.length}`;
+  document.getElementById('stepText').textContent=s.text;
+  const log=document.getElementById('log');
+  log.textContent=steps.slice(0,idx+1).map(x=>x.text).join('\n');
+  log.scrollTop=log.scrollHeight;
+}
+function startDemo(){stopAuto();buildSteps();idx=0;render();}
+function nextStep(){if(!steps.length)startDemo();if(idx<steps.length-1){idx++;render();}else stopAuto();}
+function prevStep(){if(idx>0){idx--;render();}}
+function resetDemo(){stopAuto();buildSteps();idx=0;render();}
+function toggleAuto(){
+  if(timer){stopAuto();return;}
+  if(!steps.length)startDemo(); if(idx>=steps.length-1)idx=0;
+  document.getElementById('autoBtn').textContent='⏸ 暂停';
+  timer=setInterval(()=>{if(idx>=steps.length-1)stopAuto();else{idx++;render();}},1000);
+}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;}document.getElementById('autoBtn').textContent='⏯ 自动播放';}
+resetDemo();
+</script></body></html>

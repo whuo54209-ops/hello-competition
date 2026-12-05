@@ -34,6 +34,12 @@
 | 2 | `4 3`，序列 2 1 0 3 | `2` | 可选 [1,2] 与 [4,4] |
 | 3 | `4 0`，序列 2 1 0 3 | `1` | 可选 [3,3] |
 
+### 动画演示
+
+点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。
+
+<div class="anim-slot"><iframe src="../animations/xor.html" class="anim-frame" style="height:2310px" loading="lazy"></iframe></div>
+
 ### 代码实现
 
 ```cpp
@@ -133,3 +139,26 @@ int main() {
 1. 当 k=0 且序列全是 0（长度为 n）时，答案是多少？为什么？
 2. 思考题：切段后为什么必须把当前 pref[i] 立即加入新集合？举一个漏加就会丢段的例子。
 3. 在线练习：洛谷 P14359「异或和」，独立完成并提交评测。
+
+
+## 随堂自测
+
+点击选项即可当场判分，选错会同时高亮正确项并给出解析，可以重新选择再判。
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">1. 记 pref[i]=a<sub>1</sub>⊕…⊕a<sub>i</sub>，区间 (j+1..i) 的异或和等于？</p>
+  <button class="quiz-opt">A. pref[i] - pref[j]</button>
+  <button class="quiz-opt">B. pref[i] ⊕ pref[j]</button>
+  <button class="quiz-opt">C. pref[i] ⊕ pref[j] ⊕ a<sub>j</sub></button>
+  <button class="quiz-opt">D. pref[i] & pref[j]</button>
+  <p class="quiz-exp" hidden>解析：异或满足 x⊕x=0、x⊕0=x，pref[j] 中的前 j 项与 pref[i] 异或后恰好抵消，剩下正是区间 (j+1..i) 的异或和；它等于 k 当且仅当 pref[j]=pref[i]⊕k。</p>
+</div>
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">2. 贪心切段后，为什么必须立刻把当前 pref[i] 加入新一段的集合？</p>
+  <button class="quiz-opt">A. 为了让集合元素个数保持不变</button>
+  <button class="quiz-opt">B. 因为 pref[i] 是新一段的起点前缀，下一段可以从 i+1 开始，漏加会丢掉本可切出的段</button>
+  <button class="quiz-opt">C. 因为不加会数组越界</button>
+  <button class="quiz-opt">D. 因为异或结果必须成对出现</button>
+  <p class="quiz-exp" hidden>解析：切段后集合清空，但新一段的左端点 j 可以取 i，即以 pref[i] 为起点前缀；漏加这一步会把后续本可切出的段漏掉。</p>
+</div>

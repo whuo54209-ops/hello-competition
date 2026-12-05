@@ -36,6 +36,12 @@
 | 2 | n=2, m=2，成绩 98、99、100、97 | `2 2` |
 | 3 | n=3, m=3，成绩 94、95、96、97、98、99、100、93、92 | `3 1` |
 
+### 动画演示
+
+点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。
+
+<div class="anim-slot"><iframe src="../animations/seat.html" class="anim-frame" style="height:2180px" loading="lazy"></iframe></div>
+
 ### 代码实现
 
 ```cpp
@@ -131,6 +137,12 @@ int main() {
 | 1 | n=1，SA | `51` | 只有 1 种牌，缺 51 种 |
 | 2 | n=4，DQ、H3、DQ、DT | `49` | DQ 重复，只计 3 种 |
 
+### 动画演示
+
+点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。
+
+<div class="anim-slot"><iframe src="../animations/poker.html" class="anim-frame" style="height:1840px" loading="lazy"></iframe></div>
+
 ### 代码实现
 
 ```cpp
@@ -198,3 +210,26 @@ int main() {
 1. 如果借来的 52 张牌两两不同，输出是多少？如果 52 张全是同一张牌呢？
 2. 思考题：若小 S 每种牌只有一张（而不是无限张），答案会怎么变？
 3. 在线练习：洛谷 P11227「扑克牌」，独立完成并提交评测。
+
+
+## 随堂自测
+
+点击选项即可当场判分，选错会同时高亮正确项并给出解析，可以重新选择再判。
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">1. n=2 时，小 R 的成绩排第 5 名，他的座位是第几列第几行？</p>
+  <button class="quiz-opt">A. 第 2 列第 1 行</button>
+  <button class="quiz-opt">B. 第 3 列第 1 行</button>
+  <button class="quiz-opt">C. 第 3 列第 2 行</button>
+  <button class="quiz-opt">D. 第 2 列第 2 行</button>
+  <p class="quiz-exp" hidden>解析：c=(5-1)/2+1=3，q=(5-1)%2+1=1；第 3 列是奇数列从上到下，r=q=1，即第 3 列第 1 行，输出「3 1」。</p>
+</div>
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">2. 借来的 4 张牌是 DQ、H3、DQ、DT，至少还要再借多少张才能凑齐完整一副？</p>
+  <button class="quiz-opt">A. 48 张</button>
+  <button class="quiz-opt">B. 49 张</button>
+  <button class="quiz-opt">C. 50 张</button>
+  <button class="quiz-opt">D. 52 张</button>
+  <p class="quiz-exp" hidden>解析：DQ 重复只计 1 种，不同种数是 3，答案 52-3=49；去重计数只看有多少种，与每种有几张无关。</p>
+</div>

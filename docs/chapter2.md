@@ -33,6 +33,12 @@
 | 1 | `5` | `5` | 只有一个数字 |
 | 2 | `290es1q0` | `92100` | 数字是 2、9、0、1、0，降序排列得 92100 |
 
+### 动画演示
+
+点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。
+
+<div class="anim-slot"><iframe src="../animations/number.html" class="anim-frame" style="height:2050px" loading="lazy"></iframe></div>
+
 ### 代码实现
 
 ```cpp
@@ -89,3 +95,26 @@ int main() {
 1. 手算：字符串 `1a01b` 能拼出的最大数是多少？为什么不是 101？
 2. 思考题：如果题目允许"可以不用完所有数字"，答案会变吗？为什么？
 3. 在线练习：洛谷 P14357「拼数」，独立完成并提交评测。
+
+
+## 随堂自测
+
+点击选项即可当场判分，选错会同时高亮正确项并给出解析，可以重新选择再判。
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">1. 拼最大数时，为什么要把字符串中的全部数字都用上？</p>
+  <button class="quiz-opt">A. 因为题目要求一个数字都不能剩</button>
+  <button class="quiz-opt">B. 因为位数越多的正整数越大，少用一个数字就少一位，再大的首位也补不回来</button>
+  <button class="quiz-opt">C. 因为字母会自动变成数字</button>
+  <button class="quiz-opt">D. 因为计数排序要求个数相等</button>
+  <p class="quiz-exp" hidden>解析：正文「观察一」：两个无前导零的正整数先比位数，位数多的更大；全部用上才能让位数达到最大。</p>
+</div>
+
+<div class="quiz" data-answer="C">
+  <p class="quiz-q">2. 数字只有 0~9 十种时，正文采用的排序方法是？</p>
+  <button class="quiz-opt">A. 快速排序</button>
+  <button class="quiz-opt">B. 冒泡排序</button>
+  <button class="quiz-opt">C. 计数排序：统计每个数字出现次数，再从 9 到 0 依次输出</button>
+  <button class="quiz-opt">D. 归并排序</button>
+  <p class="quiz-exp" hidden>解析：取值只有 10 种，统计次数再降序输出即为计数排序，时间 O(|s|)，且降序排列首位必为非零数字，不存在前导零问题。</p>
+</div>

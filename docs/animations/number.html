@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 拼数 · 取出数字降序拼最大数 | CSP-J 2025</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f2f5f9;color:#1f2937}
+header{background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff;padding:22px 28px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.92;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+h2{font-size:17px;margin:0 0 10px;color:#1e40af}h3{font-size:15px;margin:14px 0 8px}
+p,li{font-size:14px;line-height:1.7}code{background:#eef2ff;padding:1px 6px;border-radius:6px;font-size:13px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+input[type=text],textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+textarea{min-height:56px;resize:vertical;font-family:ui-monospace,Menlo,monospace}
+button{border:0;border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0;background:#2563eb;color:#fff}
+button.secondary{background:#e2e8f0;color:#1e293b}button.green{background:#16a34a}button.orange{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{flex:1;min-width:140px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:24px;display:block;word-break:break-all}.stat span{font-size:13px;color:#64748b}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:56px}
+.chip{width:46px;height:52px;border:2px solid #cbd5e1;border-radius:9px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.chip small{font-size:11px;font-weight:400;color:#64748b}
+.chip.digit{border-color:#2563eb;background:#eff6ff}
+.chip.letter{opacity:.55}
+.chip.cur{border-color:#ea580c;box-shadow:0 0 0 3px #fed7aa}
+.chip.taken{border-color:#16a34a;background:#f0fdf4}
+.chip.skip{background:#f1f5f9}
+.chip.sorted{border-color:#16a34a;background:#f0fdf4}
+.chip.rem{border-style:dashed;opacity:.6}
+#stepText{background:#eff6ff;border-left:4px solid #2563eb;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.7;min-height:52px}
+#log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;height:190px;overflow:auto;font-size:13px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+.legend{font-size:13px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 12px}.b{background:#2563eb}.g{background:#16a34a}.o{background:#ea580c}
+</style></head><body>
+<header><h1>🔢 第 1 题 · 拼数 —— 取出数字，降序拼最大数</h1><p>CSP-J 2025 T1 · 核心思想：数字全部用上、按从大到小排，拼出来的就是最大的正整数。</p></header>
+<div class="wrap">
+
+<div class="card"><h2>📌 题目大意</h2>
+<p>给一个字符串 <code>s</code>，只含小写字母和数字，且<b>至少含一个 1~9 的数字</b>。用 <code>s</code> 中的<b>全部数字</b>拼成一个最大的正整数（数字可以重复使用吗？不——每个数字字符恰好用一次）。</p>
+<p>样例：<code>290es1q0</code> → 数字是 2、9、0、1、0 → 降序排成 9、2、1、0、0 → 答案 <code>92100</code>。</p>
+<p><b>为什么全部数字都用上？</b>多一位数字，数的位数就多一位；位数多的正整数一定比位数少的正整数大（首位非零时）。所以“位数最多”优先于“每位大小”，一个数字也不能丢，哪怕是 0——0 放在末尾不影响大小，还多了一位。</p>
+<p><b>为什么首位一定非零？</b>题面保证至少有一个 1~9 的数字；降序排列时，这个非零数字一定排在最前面（0 最小，沉底），所以拼出的数没有前导零，确实是正整数。</p></div>
+
+<div class="card"><h2>⚙️ 参数设置（每个参数的含义与取值范围）</h2>
+<label>字符串 s（文本框）</label>
+<textarea id="strInput">290es1q0</textarea>
+<p style="font-size:13px;color:#64748b">含义：要处理的字符串。只含小写字母 a–z 和数字 0–9；必须至少含一个 1~9 的数字，否则无法拼成正整数（演示会提示）。长度建议 ≤ 20，太长了格子画不下。</p>
+<p><b>快捷操作：</b></p>
+<button class="secondary" onclick="loadExample()">加载样例 290es1q0</button>
+<button class="secondary" onclick="randomStr()">🎲 随机生成</button>
+<button class="secondary" onclick="clearAll()">清空</button>
+<p class="note"><b>算法：</b>① 从左往右扫一遍 <code>s</code>，把数字字符取出来，字母跳过；② 把取出的数字<b>降序</b>排列；③ 按顺序拼成字符串，就是答案。时间复杂度 O(|s| + d log d)，d 是数字个数。</p>
+<p style="font-size:13px">图例：<span class="dot b"></span>数字字符<span class="dot g"></span>已取出 / 已排好<span class="dot o"></span>当前处理</p>
+</div>
+
+<div class="card"><h2>▶️ 演示控制</h2>
+<button class="green" onclick="startDemo()">▶ 开始 / 重新演示</button>
+<button onclick="prevStep()">◀ 上一步</button>
+<button onclick="nextStep()">下一步 ▶</button>
+<button class="orange" id="autoBtn" onclick="toggleAuto()">⏯ 自动播放</button>
+<button class="secondary" onclick="resetDemo()">↺ 重置</button>
+<span id="progress" style="font-size:13px;color:#64748b;margin-left:8px"></span>
+<div id="stepText" style="margin-top:12px">点“开始演示”后，这里会逐字解释：这个字符是数字还是字母？取还是跳过？排序时谁最大？</div></div>
+
+<div class="card"><h2>📊 当前状态</h2>
+<div class="stats">
+<div class="stat"><b id="stScan">0</b><span>已扫描字符数 / 总长度</span></div>
+<div class="stat"><b id="stDigits" style="color:#16a34a">0</b><span>已取出数字个数</span></div>
+<div class="stat"><b id="stSorted" style="color:#2563eb">—</b><span>已排好的前缀（降序）</span></div>
+<div class="stat"><b id="stAns" style="color:#ea580c">—</b><span>当前拼出的数</span></div>
+</div>
+<h3>字符串（逐字扫描；蓝 = 数字，灰 = 字母跳过）</h3>
+<div class="chips" id="charsArea"></div>
+<h3>取出的数字 → 降序排列</h3>
+<div class="chips" id="digitsArea"></div>
+<p id="errMsg" style="font-size:13px;color:#dc2626"></p>
+</div>
+
+<div class="card"><h2>📝 步骤日志</h2><div id="log">（日志为空）</div></div>
+
+<div class="card"><h2>💡 为什么这样拼最大？</h2>
+<p>先比<b>位数</b>，再比<b>字典序</b>：位数相同的高位越大数越大。全部数字都用上，位数达到最大；再把数字从大到小排，最高位放最大的数字、次高位放次大的……每一位都取到当前能取的最大值，这就是贪心最优——任何一次交换（把小的放前面、大的放后面）都会让数变小。0 只能放末尾：它最小，降序自然沉底。</p></div>
+</div>
+<script>
+/* ---- 纯算法函数（可被 Node 自测直接调用，不依赖 DOM） ---- */
+function extractDigits(s){ const d=[]; for(const ch of s){ if(ch>='0'&&ch<='9') d.push(+ch); } return d; }
+function solvePinshu(s){
+  const digits=extractDigits(s);
+  const sorted=digits.slice().sort((a,b)=>b-a);
+  return {digits, sorted, ans: sorted.join('')};
+}
+let s='', steps=[], idx=0, timer=null;
+function loadExample(){document.getElementById('strInput').value='290es1q0';resetDemo();}
+function randomStr(){
+  const letters='abcdefghijklmnopqrstuvwxyz', out=[]; const len=6+Math.floor(Math.random()*7);
+  let hasNonZero=false;
+  for(let i=0;i<len;i++){
+    if(Math.random()<0.55){ const d=Math.floor(Math.random()*10); if(d>0) hasNonZero=true; out.push(String(d)); }
+    else out.push(letters[Math.floor(Math.random()*26)]);
+  }
+  if(!hasNonZero) out[Math.floor(Math.random()*out.length)]=String(1+Math.floor(Math.random()*9));
+  document.getElementById('strInput').value=out.join(''); resetDemo();
+}
+function clearAll(){document.getElementById('strInput').value='';resetDemo();}
+function buildSteps(){
+  s=document.getElementById('strInput').value.replace(/\s+/g,'');
+  steps=[]; const collected=[];
+  for(let i=0;i<s.length;i++){
+    const ch=s[i], isDigit=ch>='0'&&ch<='9';
+    if(isDigit) collected.push(+ch);
+    steps.push({phase:'scan', pos:i, collected:collected.slice(), sorted:[], remaining:[],
+      text:`扫描第 ${i+1} 个字符 '${ch}'：${isDigit?'是数字 → 取出来，当前已取出 '+collected.join('、')+'。':'是小写字母 → 跳过，不参与拼数。'} 已取出 ${collected.length} 个数字。`});
+  }
+  // 没有 1~9 的数字就拼不成正整数：只保留扫描步骤，到此打住，不排序、不“完成”
+  if(s.length && !collected.some(d=>d>0)){
+    steps.push({phase:'invalid', pos:s.length, collected:collected.slice(), sorted:[], remaining:[],
+      text:`到此为止：取出的数字是${collected.length?collected.join('、'):'（一个也没有）'}，里面没有 1~9 的数字，降序排好首位也是 0，拼不成正整数。题面保证至少含一个 1~9 的数字，原题不会出现这种情况——演示到这里就停，不再排序和拼数。`});
+  } else {
+  // 选择排序：每步把剩余数字中最大的放到最前面（降序）
+  const arr=collected.slice(), sorted=[];
+  for(let pos=0; pos<arr.length; pos++){
+    const before=arr.slice(pos);
+    let mi=pos; for(let j=pos+1;j<arr.length;j++) if(arr[j]>arr[mi]) mi=j;
+    const tmp=arr[pos]; arr[pos]=arr[mi]; arr[mi]=tmp; sorted.push(arr[pos]);
+    steps.push({phase:'sort', pos, collected:collected.slice(), sorted:sorted.slice(), remaining:arr.slice(pos+1),
+      text:`排序第 ${pos+1} 位：在剩余数字 ${before.join('、')} 中最大的是 ${arr[pos]}，把它定在第 ${pos+1} 位。已排好：${sorted.join('、')}；还剩：${arr.slice(pos+1).join('、')||'无'}。`});
+  }
+  if(collected.length){
+    steps.push({phase:'done', pos:s.length, collected:collected.slice(), sorted:sorted.slice(), remaining:[],
+      text:`完成！数字 ${collected.join('、')} 降序排成 ${sorted.join('、')}，拼成最大数 ${sorted.join('')}。全部 ${collected.length} 个数字都用上了，位数最多；首位 ${sorted[0]} 非零（题面保证至少一个 1~9 的数字），没有前导零。`});
+  }
+  }
+  const err=document.getElementById('errMsg');
+  if(!s.length) err.textContent='⚠ 字符串为空，请先输入。';
+  else if(!extractDigits(s).some(d=>d>0)) err.textContent='⚠ 字符串里没有 1~9 的数字，拼不出正整数（题面保证至少含一个 1~9 的数字）。';
+  else err.textContent='';
+}
+function render(){
+  const st=steps[idx-1];
+  const chars=document.getElementById('charsArea'); chars.innerHTML='';
+  for(let i=0;i<s.length;i++){
+    const ch=s[i], isDigit=ch>='0'&&ch<='9';
+    const d=document.createElement('div');
+    let cls='chip '+(isDigit?'digit':'letter');
+    if(st){
+      if(st.phase==='scan'&&i===st.pos) cls+=' cur';
+      else if(i<st.pos||st.phase!=='scan') cls+= isDigit?' taken':' skip';
+    }
+    d.className=cls; d.innerHTML=`<div>${ch}</div><small>${isDigit?'数字':'字母'}</small>`;
+    chars.appendChild(d);
+  }
+  if(!s.length) chars.innerHTML='<span style="color:#94a3b8;font-size:14px">暂无字符，请先输入字符串。</span>';
+  const dig=document.getElementById('digitsArea'); dig.innerHTML='';
+  if(st){
+    st.sorted.forEach(v=>{const d=document.createElement('div');d.className='chip sorted';d.innerHTML=`<div>${v}</div><small>已排好</small>`;dig.appendChild(d);});
+    st.remaining.forEach(v=>{const d=document.createElement('div');d.className='chip rem';d.innerHTML=`<div>${v}</div><small>待排</small>`;dig.appendChild(d);});
+    if(st.phase==='scan'||st.phase==='invalid') st.collected.forEach(v=>{const d=document.createElement('div');d.className='chip taken';d.innerHTML=`<div>${v}</div><small>已取出</small>`;dig.appendChild(d);});
+  }
+  if(!st) dig.innerHTML='<span style="color:#94a3b8;font-size:14px">还没取出数字。</span>';
+  document.getElementById('stScan').textContent=(st?(st.phase==='scan'?Math.min(st.pos+1,s.length):s.length):0)+' / '+s.length;
+  document.getElementById('stDigits').textContent=st?st.collected.length:0;
+  document.getElementById('stSorted').textContent=(st&&st.sorted.length)?st.sorted.join(''):'—';
+  document.getElementById('stAns').textContent=(st&&st.phase==='done')?st.sorted.join(''):(st&&st.sorted.length?st.sorted.join('')+'…':'—');
+  document.getElementById('progress').textContent=steps.length?`步骤 ${idx} / ${steps.length}`:'';
+  document.getElementById('stepText').textContent=st?st.text:(s.length?'已就绪，点“下一步”扫描第 1 个字符。':'请先输入字符串。');
+  const log=document.getElementById('log');
+  log.textContent= idx?steps.slice(0,idx).map(x=>x.text).join('\n'):'（日志为空）';
+  log.scrollTop=log.scrollHeight;
+}
+function startDemo(){stopAuto();buildSteps();idx=0;render();}
+function nextStep(){if(!steps.length)startDemo();if(idx<steps.length){idx++;render();}else stopAuto();}
+function prevStep(){if(idx>0){idx--;render();}}
+function resetDemo(){stopAuto();buildSteps();idx=0;render();}
+function toggleAuto(){
+  if(timer){stopAuto();return;}
+  if(!steps.length)startDemo();
+  if(idx>=steps.length)idx=0;
+  document.getElementById('autoBtn').textContent='⏸ 暂停';
+  timer=setInterval(()=>{if(idx>=steps.length){stopAuto();}else{idx++;render();}},900);
+}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;}document.getElementById('autoBtn').textContent='⏯ 自动播放';}
+resetDemo();
+</script></body></html>

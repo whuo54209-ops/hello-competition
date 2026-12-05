@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 接龙 · 按轮 DP 扩展 | CSP-J 2024</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f2f5f9;color:#1f2937}
+header{background:linear-gradient(135deg,#6d28d9,#a78bfa);color:#fff;padding:22px 28px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.95;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+h2{font-size:17px;margin:0 0 10px;color:#6d28d9}h3{font-size:15px;margin:14px 0 8px}
+p,li{font-size:14px;line-height:1.7}code{background:#ede9fe;padding:1px 6px;border-radius:6px;font-size:13px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+input,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+textarea{min-height:84px;resize:vertical;font-family:ui-monospace,Menlo,monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+button{border:0;border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0;background:#7c3aed;color:#fff}
+button.secondary{background:#e2e8f0;color:#1e293b}button.green{background:#16a34a}button.orange{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{flex:1;min-width:130px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block}.stat span{font-size:13px;color:#64748b}
+#stepText{background:#f5f3ff;border-left:4px solid #7c3aed;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.7;min-height:52px}
+#log{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;height:190px;overflow:auto;font-size:13px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:48px}
+.chip{background:#ede9fe;border:1px solid #c4b5fd;border-radius:999px;padding:6px 12px;font-size:14px}
+.chip.target{background:#f59e0b;color:#fff;border-color:#b45309;font-weight:700}
+.chip .who{font-size:12px;color:#6b21a8;background:#fff;border-radius:999px;padding:1px 7px;margin-left:6px}
+.chip.target .who{color:#92400e}
+.verdict{font-size:16px;font-weight:700;padding:12px 14px;border-radius:10px;margin-top:10px}
+.verdict.ok{background:#dcfce7;color:#166534}.verdict.no{background:#fee2e2;color:#991b1b}.verdict.wait{background:#f1f5f9;color:#475569}
+.seq{font-family:ui-monospace,Menlo,monospace;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:14px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+.path{font-family:ui-monospace,Menlo,monospace;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:10px 12px;font-size:14px;word-break:break-all}
+</style></head><body>
+<header><h1>🔗 第 4 题 · 接龙 —— 按轮扩展（DP / BFS）</h1><p>CSP-J 2024 T4 · 核心思想：只记“第 t 轮末值是谁、上一轮是谁”，不记整条路；一轮一轮往外扩，就能回答恰好 r 轮后末值能否是 c。</p></header>
+<div class="wrap">
+
+<div class="card"><h2>📌 题目规则（原题模型）</h2>
+<p>n 个人，每人有一个整数序列 <code>S<sub>i</sub></code>（词库）。游戏分若干轮：</p>
+<ul>
+<li><b>第 1 轮：</b>某人从自己的序列中选一个<b>连续子序列</b> A 作为接龙序列，长度在 <code>[2, k]</code> 内，且 A 必须以 <code>1</code> 开头。</li>
+<li><b>第 t 轮（t &gt; 1）：</b>出牌人不能与上一轮相同；他从自己的序列中选一个长度在 <code>[2, k]</code> 内的连续子序列 A，且 A 必须以<b>上一轮 A 的最后一个元素</b>开头（首尾相接）。</li>
+<li><b>任务：</b>恰好进行 <code>r</code> 轮后，最后一轮的末尾元素恰好是 <code>c</code>，是否存在这样的游戏过程？存在输出 1，否则 0。</li>
+</ul>
+<p style="font-size:13px;color:#64748b">原题规模：多组测试数据 <code>T ≤ 5</code>，<code>n, q ≤ 10⁵</code>，<code>2 ≤ k ≤ 2×10⁵</code>，每组 <code>Σl<sub>i</sub> ≤ 2×10⁵</code>，<code>1 ≤ r ≤ 100</code>，元素与 <code>c</code> 都在 <code>[1, 2×10⁵]</code>。原题一次给 <code>q</code> 个询问（每个 <code>r, c</code>）都要回答，本演示一次只答一个 <code>(r, c)</code>，做法完全一样；<code>r</code> 的上限 100 正好是本演示允许的最大轮数。</p>
+<p><b>DP 状态：</b><code>f[t][x]</code> = 第 t 轮末值为 x 时，上一轮出牌人的情况：<code>-1</code> 不可达；<code>= p</code> 只有第 p 个人能做到；<code>= 0</code> 至少有两个不同的人能做到（下一轮谁接都行，只要不与其中某一人相同——多人时总有办法避开）。初始 <code>f[0][1] = 0</code>（起始末值 1，上一轮是“ nobody”，谁都可以接第一轮）。</p></div>
+
+<div class="card"><h2>⚙️ 参数设置（每个参数的含义与取值范围）</h2>
+<div class="grid3">
+<div><label>接龙序列长度上限 k</label><input type="number" id="inK" value="3" min="2" max="30"><p style="font-size:12px;color:#64748b">每轮选的子序列长度 ∈ [2, k]。演示范围 2–30（原题 k 可很大，演示取小值）。</p></div>
+<div><label>目标轮数 r</label><input type="number" id="inR" value="3" min="1" max="100"><p style="font-size:12px;color:#64748b">恰好要进行的轮数，1–100。演示建议 ≤ 20，轮数多时请用自动播放。</p></div>
+<div><label>目标末值 c</label><input type="number" id="inC" value="4" min="1"><p style="font-size:12px;color:#64748b">第 r 轮结束时，最后一个元素要等于 c（正整数）。</p></div>
+</div>
+<label>每人的词库序列（文本框，每行一人）</label>
+<textarea id="seqInput">5 1 2 3 4 1
+3 1 2 5
+3 5 1 6</textarea>
+<p style="font-size:13px;color:#64748b">含义：每行是一人的序列 <code>S<sub>i</sub></code>，人数 n 由行数自动算出，数字之间用空格分隔。<b>默认按官方输入格式解析</b>：每行第一个数是长度 <code>l<sub>i</sub></code>，例如 <code>5 1 2 3 4 1</code> 表示长度 5、序列 1 2 3 4 1。若想整行都当序列（如 <code>1 2 3 4 1</code>），请勾选下面的“纯序列”开关。</p>
+<label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:8px"><input type="checkbox" id="seqRaw" style="width:auto;margin:0"> 这一栏是“纯序列”（整行数字都是序列，不再把首数当长度）</label>
+<button class="secondary" onclick="loadSample()">加载官方样例（n=3, k=3）</button>
+<button class="secondary" onclick="loadSample2()">加载小例子（n=2, k=2）</button>
+<button class="secondary" onclick="checkOfficial()">自检：一次跑官方 7 个询问</button>
+<div class="seq" id="offBox" style="white-space:pre-wrap;font-size:13px">点“自检”会用官方样例（n=3、k=3）的 7 个询问逐个复算，对照题面输出 1 0 1 0 1 0 0。</div>
+<p class="note">💡 <b>转移怎么做？</b>设上一轮末值 x 可达：扫描某人序列，凡是出现 x 的位置，就从它往后最多再取 <code>k−1</code> 个数——这些位置上的数，都可以在本轮成为新的末值（子序列就是从 x 到该位置的那一段，长度 2…k）。这就是“一轮扩展”。</p>
+</div>
+
+<div class="card"><h2>▶️ 演示控制</h2>
+<button class="green" onclick="startDemo()">▶ 开始 / 重新演示</button>
+<button onclick="prevStep()">◀ 上一步</button>
+<button onclick="nextStep()">下一步 ▶</button>
+<button class="orange" id="autoBtn" onclick="toggleAuto()">⏯ 自动播放</button>
+<button class="secondary" onclick="resetDemo()">↺ 重置</button>
+<span id="progress" style="font-size:13px;color:#64748b;margin-left:8px"></span>
+<div id="stepText" style="margin-top:12px">点“开始演示”后，这里会逐轮解释：上一轮有哪些末值？本轮谁能接？新末值有哪些？</div></div>
+
+<div class="card"><h2>📊 当前状态：第 <span id="roundLabel">0</span> 轮可达的末值集合</h2>
+<div class="stats">
+<div class="stat"><b id="stRound">0</b><span>当前轮次 t / 目标 r</span></div>
+<div class="stat"><b id="stCount">1</b><span>本轮可达末值个数</span></div>
+<div class="stat"><b id="stTarget">—</b><span>目标 c 在本轮可达吗？</span></div>
+<div class="stat"><b id="stEarliest">—</b><span>目标 c 最早可达轮次</span></div>
+</div>
+<h3>可达末值（芯片上的小标签 = 能做到该末值的上一轮出牌人；“多人”表示 ≥2 人）</h3>
+<div class="chips" id="chips"></div>
+<h3>各人词库</h3>
+<div id="seqList"></div>
+<h3>一条到达目标 c 的示例接龙（若本轮可达）</h3>
+<div class="path" id="pathBox">（本轮还不能到达目标 c，或尚未开始）</div>
+<div id="verdict" class="verdict wait">尚未到第 r 轮，请继续单步推进。</div>
+</div>
+
+<div class="card"><h2>📝 步骤日志（按轮扩展）</h2><div id="log">（日志为空）</div></div>
+
+<div class="card"><h2>💡 奇偶性 / 可延长轮次的思路</h2>
+<p id="parityText">算完后这里会结合实际结果说明。</p>
+<p>一般思路：不要只盯着“恰好 r 轮”。先算出目标 c 在哪些轮次可达（最早在哪轮）。如果在第 t 轮可达，又存在一条 <b>两轮的回路</b>（例如末值 x → y → x，两轮后回到 x，且出牌人不重复），就可以在这条回路上多绕两轮、四轮……而末值不变，于是 <b>t、t+2、t+4、……</b> 这些同奇偶的轮数都可达。反过来，若 c 只在奇数轮可达、目标 r 是偶数，且没有任何办法改奇偶，就不可达。所以判断“恰好 r 轮”时，关键是看 <b>r 与最早可达轮次的奇偶是否一致</b>，以及中间有没有可用的回路——这正是 DP 按轮算到 100 轮的原因：它把每种奇偶都算出来了，而不是只算最短路。</p></div>
+</div>
+<script>
+let persons=[], K=3, R=3, C=4, rounds=[], idx=0, timer=null;
+function setRaw(v){const el=document.getElementById('seqRaw'); if(el) el.checked=v;}
+function parseSeq(){
+  const rawMode=!!(document.getElementById('seqRaw')&&document.getElementById('seqRaw').checked);
+  const lines=document.getElementById('seqInput').value.split('\n').map(s=>s.trim()).filter(s=>s);
+  persons=lines.map(line=>{
+    const nums=line.split(/\s+/).map(Number).filter(v=>!isNaN(v));
+    if(rawMode) return nums;                                   // 纯序列：整行都是序列
+    if(nums.length>=2 && nums[0]===nums.length-1) return nums.slice(1); // 官方格式：首数 = 长度
+    return nums;
+  }).filter(a=>a.length);
+}
+function loadSample(){
+  document.getElementById('inK').value=3; document.getElementById('inR').value=3; document.getElementById('inC').value=4;
+  setRaw(false);
+  document.getElementById('seqInput').value='5 1 2 3 4 1\n3 1 2 5\n3 5 1 6'; resetDemo();
+}
+function loadSample2(){
+  document.getElementById('inK').value=2; document.getElementById('inR').value=2; document.getElementById('inC').value=2;
+  setRaw(false);
+  document.getElementById('seqInput').value='2 1 2\n2 2 1'; resetDemo();   // 官方格式写法：长度 2 + 序列
+}
+function checkOfficial(){
+  const box=document.getElementById('offBox');
+  const qs=[[1,2,1],[1,4,0],[2,4,1],[3,4,0],[6,6,1],[1,1,0],[7,7,0]];
+  const sh={k:document.getElementById('inK').value,r:document.getElementById('inR').value,c:document.getElementById('inC').value,s:document.getElementById('seqInput').value};
+  setRaw(false);
+  document.getElementById('seqInput').value='5 1 2 3 4 1\n3 1 2 5\n3 5 1 6';
+  document.getElementById('inK').value=3;
+  let ok=0; const rows=[];
+  qs.forEach(q=>{
+    document.getElementById('inR').value=q[0]; document.getElementById('inC').value=q[1];
+    compute();
+    const got=rounds[q[0]].map.has(q[1])?1:0;
+    if(got===q[2]) ok++;
+    rows.push('r='+q[0]+'，c='+q[1]+'  →  演示 '+got+' ／ 官方 '+q[2]+'  '+(got===q[2]?'✅':'❌'));
+  });
+  if(box) box.textContent='官方样例自检：'+ok+'/7 与题面一致\n'+rows.join('\n');
+  document.getElementById('inK').value=sh.k; document.getElementById('inR').value=sh.r; document.getElementById('inC').value=sh.c;
+  document.getElementById('seqInput').value=sh.s;
+  compute(); idx=0; render();
+}
+function compute(){
+  parseSeq();
+  K=Math.max(2,Math.min(30,parseInt(document.getElementById('inK').value)||3));
+  R=Math.max(1,Math.min(100,parseInt(document.getElementById('inR').value)||1));
+  C=parseInt(document.getElementById('inC').value)||1;
+  rounds=[]; 
+  const r0=new Map(); r0.set(1,{person:0,path:[]}); rounds.push({map:r0,added:[],text:'第 0 轮（初始）：接龙起始末值是 1，上一轮出牌人记为“多人/无”（0），即第一轮谁都可以接。'});
+  for(let t=1;t<=R;t++){
+    const prev=rounds[t-1].map, cur=new Map(); const examples=[];
+    persons.forEach((seq,p)=>{
+      for(let i=0;i<seq.length;i++){
+        const start=seq[i], pv=prev.get(start);
+        if(!pv) continue;
+        if(pv.person!==0 && pv.person===p+1) continue; // 上一轮是同一个人，不能接
+        // pv.person===0 表示多人都能到达该末值：选一条上一轮出牌人不是本轮出牌人的示例路径，
+        // 否则示例会出现同一人连续出两轮（ verdict 不受影响，但示例路径是错的）。
+        const prevPath=(pv.paths? (pv.paths.find(x=>x.person!==p+1)||pv.paths[0]).path : pv.path);
+        for(let j=i+1;j<=Math.min(i+K-1,seq.length-1);j++){
+          const end=seq[j], seg=seq.slice(i,j+1);
+          const entry={person:p+1,prevVal:start,seg,path:[...prevPath,{p:p+1,seg:[...seg]}]};
+          entry.paths=[{person:p+1,path:entry.path}];
+          if(!cur.has(end)){cur.set(end,entry); examples.push(entry);}
+          else{const ex=cur.get(end); if(ex.person!==0 && ex.person!==p+1){ex.person=0;}
+            if(!ex.paths) ex.paths=[{person:ex.person,path:ex.path}];
+            if(!ex.paths.some(x=>x.person===p+1)) ex.paths.push({person:p+1,path:entry.path});}
+        }
+      }
+    });
+    const vals=[...cur.keys()].sort((a,b)=>a-b);
+    const text=`第 ${t} 轮：从上一轮可达末值 {${[...prev.keys()].sort((a,b)=>a-b).join(', ')||'—'}} 出发，扫描 ${persons.length} 人的序列（每处出现上一轮末值，就往后取最多 ${K-1} 个数）。本轮可达末值 ${vals.length} 个：{${vals.join(', ')||'—'}}。${cur.has(C)?'其中包含目标 '+C+' ✅。':'其中不含目标 '+C+'。'}`;
+    rounds.push({map:cur,added:vals,text,examples});
+  }
+}
+function fmtPath(path){return path.map(s=>`${s.p}号 [${s.seg.join(' ')}]`).join(' → ');}
+function render(){
+  const cur=rounds[idx]; if(!cur) return;
+  document.getElementById('roundLabel').textContent=idx;
+  document.getElementById('stRound').textContent=idx+' / '+R;
+  document.getElementById('stCount').textContent=cur.map.size;
+  const hit=cur.map.get(C);
+  document.getElementById('stTarget').textContent=idx===0?'—（初始轮）':(hit?'✅ 可达':'❌ 不可达');
+  let earliest='—'; for(let t=1;t<=R;t++){if(rounds[t].map.has(C)){earliest='第 '+t+' 轮';break;}}
+  document.getElementById('stEarliest').textContent=earliest;
+  const chips=document.getElementById('chips'); chips.innerHTML='';
+  if(!cur.map.size) chips.innerHTML='<span style="color:#94a3b8">本轮没有任何可达末值（死路）。</span>';
+  [...cur.map.keys()].sort((a,b)=>a-b).forEach(v=>{
+    const e=cur.map.get(v), d=document.createElement('span');
+    d.className='chip'+(v===C?' target':'');
+    d.innerHTML=`${v}<span class="who">${idx===0?'起始':(e.person===0?'多人':e.person+'号')}</span>`;
+    chips.appendChild(d);
+  });
+  document.getElementById('seqList').innerHTML=persons.map((s,i)=>`<div class="seq">${i+1}号：${s.join(' ')}</div>`).join('');
+  document.getElementById('pathBox').textContent=hit?('示例：'+fmtPath(hit.path)+'，末值 '+C+'。'):'（本轮还不能到达目标 '+C+'，或尚未开始）';
+  const v=document.getElementById('verdict');
+  if(idx<R){v.className='verdict wait'; v.textContent=`尚未到第 ${R} 轮（当前第 ${idx} 轮），请继续单步推进；目标 ${C} 最早可达：${earliest}。`;}
+  else{
+    if(hit){v.className='verdict ok'; v.textContent=`✅ 结论：任务可达！恰好 ${R} 轮后末值可以是 ${C}，输出 1。示例：${fmtPath(hit.path)}`;}
+    else{v.className='verdict no'; v.textContent=`❌ 结论：任务不可达！恰好 ${R} 轮后末值不能是 ${C}，输出 0。目标最早可达：${earliest}。`;}
+  }
+  // 奇偶 / 延长说明
+  const reachRounds=[]; for(let t=1;t<=R;t++) if(rounds[t].map.has(C)) reachRounds.push(t);
+  document.getElementById('parityText').textContent = reachRounds.length
+    ? `在本演示算出的 1…${R} 轮里，目标 ${C} 在第 ${reachRounds.join('、')} 轮可达（最早第 ${reachRounds[0]} 轮）。${reachRounds.some((t,i)=>reachRounds.includes(t+2))?'其中存在相隔 2 轮都可达的情况，说明有两轮回路可用来“延长 2 轮而末值不变”，同奇偶的更大轮数也往往可达。':'未出现相隔恰好 2 轮都可达的情况，延长轮数需要另外找一条回路，不能只凭奇偶猜。'}最终仍以恰好第 ${R} 轮的 DP 结果为准：${hit?'可达 ✅':'不可达 ❌'}。`
+    : `在本演示算出的 1…${R} 轮里，目标 ${C} 在任何一轮都不可达——可能词库里根本没有 ${C}，或首尾衔接不上，或出牌人限制卡住了。`;
+  document.getElementById('progress').textContent=`步骤 ${idx} / ${R}（第 0 轮为初始状态）`;
+  document.getElementById('stepText').textContent=cur.text;
+  const log=document.getElementById('log');
+  log.textContent=rounds.slice(0,idx+1).map(x=>x.text).join('\n');
+  log.scrollTop=log.scrollHeight;
+}
+function startDemo(){stopAuto();compute();idx=0;render();}
+function nextStep(){if(!rounds.length)startDemo();if(idx<R){idx++;render();}else stopAuto();}
+function prevStep(){if(idx>0){idx--;render();}}
+function resetDemo(){stopAuto();compute();idx=0;render();}
+function toggleAuto(){
+  if(timer){stopAuto();return;}
+  if(!rounds.length)startDemo(); if(idx>=R)idx=0;
+  document.getElementById('autoBtn').textContent='⏸ 暂停';
+  timer=setInterval(()=>{if(idx>=R)stopAuto();else{idx++;render();}},1100);
+}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;}document.getElementById('autoBtn').textContent='⏯ 自动播放';}
+resetDemo();
+</script></body></html>

@@ -59,3 +59,35 @@ int main() {
 5. **列样例表**：把每组样例的输入、输出、含义列成表，先用手算验证自己理解对了，再动手写代码。
 
 从下一章开始，我们就用这套方法，一道题一道题地走进 CSP-J。
+
+
+## 随堂自测
+
+点击选项即可当场判分，选错会同时高亮正确项并给出解析，可以重新选择再判。
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">1. 按本章介绍，CSP-J 第二轮的作答方式是？</p>
+  <button class="quiz-opt">A. 在试卷上写出伪代码</button>
+  <button class="quiz-opt">B. 编写完整的 C++ 程序，读取标准输入、输出标准输出</button>
+  <button class="quiz-opt">C. 只提交算法思路文档</button>
+  <button class="quiz-opt">D. 在线选择题作答</button>
+  <p class="quiz-exp" hidden>解析：1.2 节：第二轮在规定时间内编写完整的 C++ 程序，读标准输入、写标准输出，再由评测系统用多组数据自动评测。</p>
+</div>
+
+<div class="quiz" data-answer="C">
+  <p class="quiz-q">2. 程序提交评测后，全部测试数据都通过的记法是？</p>
+  <button class="quiz-opt">A. WA（答案错误）</button>
+  <button class="quiz-opt">B. TLE（超时）</button>
+  <button class="quiz-opt">C. AC，Accepted，100 分</button>
+  <button class="quiz-opt">D. MLE（超内存）</button>
+  <p class="quiz-exp" hidden>解析：1.2 节：全部通过记为 Accepted（AC，100 分）；WA、TLE、MLE 分别是答案错误、超时、超内存，都会扣分。</p>
+</div>
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">3. 本章给出的 C++ 程序骨架中，让 cin/cout 提速的两行是？</p>
+  <button class="quiz-opt">A. #include <bits/stdc++.h> 与 using namespace std;</button>
+  <button class="quiz-opt">B. ios::sync_with_stdio(false); 与 cin.tie(nullptr);</button>
+  <button class="quiz-opt">C. int main() 与 return 0;</button>
+  <button class="quiz-opt">D. 读入数据与输出答案</button>
+  <p class="quiz-exp" hidden>解析：1.4 节：关闭同步并解除 cin 与 cout 的绑定可让输入输出提速，数据量大时必不可少；万能头文件是另一件事。</p>
+</div>

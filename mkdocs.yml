@@ -1,5 +1,12 @@
 site_name: Hello，竞赛！——中小学信息技术竞赛数字教材
 site_description: 面向 CSP-J 的数字教材平台：8 道真题、完整 C++ 代码、知识点讲解与课后练习
+copyright: 《Hello，竞赛！——中小学信息技术竞赛数字教材》· 实验教学作品
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/quiz.js
 
 theme:
   name: material
@@ -37,6 +44,7 @@ markdown_extensions:
       alternate_style: true
   - tables
   - attr_list
+  - md_in_html
 
 plugins:
   - search:

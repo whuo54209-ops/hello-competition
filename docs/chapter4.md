@@ -28,6 +28,12 @@
 
 **样例**：样例共两组数据——第一组为 1× 5 地图、k=4，输出 `3`；第二组为 5× 5 地图、k=20，输出 `13`。
 
+### 动画演示
+
+点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。
+
+<div class="anim-slot"><iframe src="../animations/map.html" class="anim-frame" style="height:2030px" loading="lazy"></iframe></div>
+
 ### 代码实现
 
 ```cpp
@@ -151,6 +157,12 @@ int main() {
 0
 0
 ```
+
+### 动画演示
+
+点击动画中的「开始 / 重新演示」按钮，再用「下一步」跟着步骤看算法如何一步步执行；也可以先改一改参数再重新演示。
+
+<div class="anim-slot"><iframe src="../animations/chain.html" class="anim-frame" style="height:2560px" loading="lazy"></iframe></div>
 
 ### 代码实现
 
@@ -324,3 +336,35 @@ int main() {
 1. 只有一个人的词库 `(1, 2)` 时，任务 (1, 2) 与 (2, 2) 的答案分别是什么？为什么？
 2. 思考题：为什么 cnt[a] 只需要封顶统计到 2，而不需要统计确切人数？
 3. 在线练习：洛谷 P11230「接龙」，独立完成并提交评测。
+
+
+## 随堂自测
+
+点击选项即可当场判分，选错会同时高亮正确项并给出解析，可以重新选择再判。
+
+<div class="quiz" data-answer="C">
+  <p class="quiz-q">1. 地图探险中方向按 0 东、1 南、2 西、3 北编号时，「原地右转」写成算术运算是？</p>
+  <button class="quiz-opt">A. d = (d + 3) % 4</button>
+  <button class="quiz-opt">B. d = (d - 1) % 4</button>
+  <button class="quiz-opt">C. d = (d + 1) % 4</button>
+  <button class="quiz-opt">D. d = 3 - d</button>
+  <p class="quiz-exp" hidden>解析：方向数组按东、南、西、北顺序排列，右转恰好是下标 +1 再对 4 取余，无需写四个分支。</p>
+</div>
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">2. 地图探险有多组数据，若忘记每组重新清空 visited 数组，第二组的答案会怎样？</p>
+  <button class="quiz-opt">A. 偏大：上一组到访过的格子会被重复计数</button>
+  <button class="quiz-opt">B. 偏小：上一组标记过的格子本组走到时不再计数，漏掉新到访格</button>
+  <button class="quiz-opt">C. 不受影响</button>
+  <button class="quiz-opt">D. 程序会直接崩溃</button>
+  <p class="quiz-exp" hidden>解析：visited 残留会让本组真正新走到的格子被误判为「已到访」而不计数，所以答案偏小；正文因此强调每组必须重新分配 visited。</p>
+</div>
+
+<div class="quiz" data-answer="B">
+  <p class="quiz-q">3. 接龙转移中，统计「上一轮能以 a 结尾的不同出牌人数」时为什么只需封顶到 2？</p>
+  <button class="quiz-opt">A. 因为每人最多出 2 张牌</button>
+  <button class="quiz-opt">B. 因为只需区分「没人」「只有 i 本人」「至少有两人（必有人不同于 i）」三种情况</button>
+  <button class="quiz-opt">C. 因为 n 不超过 2</button>
+  <button class="quiz-opt">D. 因为序列长度至少为 2</button>
+  <p class="quiz-exp" hidden>解析：判断某人 i 本轮能否以 a 开头，只需要知道 cnt[a]≥2（必有上一轮出牌人 ≠ i），或 cnt[a]=1 且那唯一的人不是 i；统计到 2 已足够。</p>
+</div>
