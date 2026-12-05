@@ -202,3 +202,11 @@
 
 /* 标题小美化 */
 .md-typeset h2 { border-bottom: 2px solid rgba(109,93,252,0.35); padding-bottom: 0.25rem; }
+
+/* ---------- 首页卡片：宽屏两列（网格容器是 div.grid.cards 本身；卡间距满足新拟物阴影不互相污染） ---------- */
+@media screen and (min-width: 60em) {
+  .md-typeset .grid.cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+}
