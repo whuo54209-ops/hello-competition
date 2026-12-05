@@ -11,6 +11,7 @@ extra_javascript:
 theme:
   name: material
   language: zh
+  favicon: assets/images/favicon.svg
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
